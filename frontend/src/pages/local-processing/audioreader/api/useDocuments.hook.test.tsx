@@ -73,13 +73,18 @@ describe("useDocuments", () => {
 
   it("upload starts the first 20 pages and shows the document; failures propagate", async () => {
     list.mockResolvedValue([]);
-    const submit = vi.spyOn(localApi, "submitJob").mockResolvedValueOnce(job("processing", "b", [0, 20]));
+    // A 20-page document: nothing to continue, so no background request races the assertions.
+    const create = vi.spyOn(localApi, "createJob");
+    const submit = vi
+      .spyOn(localApi, "submitJob")
+      .mockResolvedValueOnce(job("processing", "b", [0, 20], { page_count: 20 }));
     const { result } = renderHook(() => useDocuments());
     await waitFor(() => expect(result.current.loading).toBe(false));
     await act(() => result.current.upload(new File(["x"], "x.pdf"), "pw"));
     expect(submit.mock.calls[0][2]).toBe("pw");
     expect(submit.mock.calls[0][4]).toEqual({ pages: "0-20" });
     await waitFor(() => expect(result.current.documents.map((d) => d.id)).toEqual(["d"]));
+    expect(create).not.toHaveBeenCalled();
     submit.mockRejectedValueOnce(new LocalServerError(413, "too big"));
     await expect(act(() => result.current.upload(new File(["x"], "y.pdf")))).rejects.toThrow("too big");
   });
