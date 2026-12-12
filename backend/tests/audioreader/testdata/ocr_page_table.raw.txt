@@ -1,0 +1,20 @@
+<|ref|>sub_title<|/ref|><|det|>[[83, 46, 358, 66]]<|/det|>
+## Harbor Handbook
+
+<|ref|>text<|/ref|><|det|>[[82, 78, 905, 115]]<|/det|>
+• Reading tide tables accurately across seasons, moorings, and channel changes
+
+<|ref|>text<|/ref|><|det|>[[82, 125, 911, 163]]<|/det|>
+• Coordinating pilot boats, tugs, and port control for safe berthing and departure
+
+<|ref|>text<|/ref|><|det|>[[82, 172, 858, 211]]<|/det|>
+• Making sound weather and safety decisions, including delays, escorts, and incident reports
+
+<|ref|>text<|/ref|><|det|>[[81, 224, 909, 286]]<|/det|>
+The candidate typically has 6+ months of practical experience on pilot boats, in port control rooms, and at mooring stations, understanding both the capabilities and limitations of small vessels in busy harbors.
+
+<|ref|>sub_title<|/ref|><|det|>[[83, 331, 457, 357]]<|/det|>
+## 3. Course Details at a Glance
+
+<|ref|>table<|/ref|><|det|>[[81, 370, 911, 805]]<|/det|>
+<table><tr><td>Credential</td><td>Harbor Pilot - Foundations</td></tr><tr><td>Exam code</td><td>HPF-1</td></tr><tr><td>Number of items</td><td>40</td></tr><tr><td>Item format</td><td>Multiple-choice items; each item states how many answers to select</td></tr><tr><td>Exam structure</td><td>3 scenarios drawn from a bank of 5</td></tr><tr><td>Time limit</td><td>90 minutes</td></tr><tr><td>Delivery</td><td>Supervised: on site or at a partner office, per program policy</td></tr><tr><td>Passing score</td><td>Scaled score of 700 on a scale of 100-1,000</td></tr><tr><td>Exam fee</td><td>$95 USD</td></tr><tr><td>Validity period</td><td>24 months from the date the credential is awarded</td></tr><tr><td>Result reporting</td><td>Pass/fail with scaled score (100-1,000), plus percent-correct by topic on the score report</td></tr></table>

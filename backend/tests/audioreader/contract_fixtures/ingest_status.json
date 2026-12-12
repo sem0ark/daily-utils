@@ -1,0 +1,15 @@
+{
+  "job_id": "doc_0123456789ab",
+  "processor": "audioreader",
+  "file_name": "paper.pdf",
+  "created_at": "2026-01-01T00:00:00Z",
+  "status": "completed",
+  "progress": 100,
+  "pages_completed": 12,
+  "total_pages": 12,
+  "message": "Finishing",
+  "error": null,
+  "result_files": ["manifest.json", "source.pdf"],
+  "meta": { "title": "Wave functions", "stage": "finalize", "page_count": 12, "encrypted": false },
+  "parts": []
+}
