@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 import { doc, job } from "../library/fixtures";
 import { LocalServerError, localApi } from "../../local-server/api";
 import { POLL_INTERVAL_MS, hasActive, upsert, useDocuments } from "./useDocuments";
+import { clearPasswords } from "./sessionState";
 
 let list: MockInstance<() => Promise<ReturnType<typeof doc>[]>>;
 
@@ -11,6 +12,7 @@ beforeEach(() => {
   list = vi.spyOn(localApi, "listJobs") as unknown as typeof list;
 });
 afterEach(() => {
+  clearPasswords();
   localStorage.clear();
   cleanup();
   vi.useRealTimers();
