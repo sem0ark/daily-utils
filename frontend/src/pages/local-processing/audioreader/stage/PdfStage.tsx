@@ -44,7 +44,7 @@ export function PdfStage({ manifest, pdf, store, runner, converting = false }: P
     const documentId = manifest.document_id;
     if (positionedForDocument.current === documentId) return;
     const el = scroller.current;
-    const page = el?.querySelector<HTMLElement>(`[data-page=\"${Math.max(1, currentPage) - 1}\"]`);
+    const page = el?.querySelector<HTMLElement>(`[data-page="${Math.max(1, currentPage) - 1}"]`);
     if (!el || !page) return;
     positionedForDocument.current = documentId;
     const top = Math.max(0, page.offsetTop - PAD);

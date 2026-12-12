@@ -11,7 +11,8 @@ import {
 } from "@heroicons/react/24/outline";
 import { currentJob, type DocumentGroup } from "../api/documentGroups";
 import { readerPath } from "../paths";
-import { Button, buttonClass } from "../../../../common/components/buttons";
+import { Button } from "../../../../common/components/buttons";
+import { buttonClass } from "../../../../common/components/buttonStyles";
 import { convertedPercent, percent, stageLabel } from "./status";
 
 export interface DocumentRowProps {

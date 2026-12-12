@@ -79,7 +79,7 @@ export function useLocalJob(processor: string, resultMode: "pages" | "file" = "p
         refreshHistory();
       }
     },
-    [clearPolling, processor, refreshHistory, resultMode],
+    [processor, refreshHistory, resultMode],
   );
 
   const cancelJob = useCallback(
