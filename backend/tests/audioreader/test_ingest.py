@@ -768,3 +768,77 @@ def test_ocr_reuses_pages_it_already_recognised(tmp_path: Path):
     ocr.run_ocr(pngs, tmp_path / "ocr", engine=Engine())
     assert Engine.calls == 2  # the second run read the files of the first
     assert not list((tmp_path / "ocr").glob("*.tmp"))
+
+
+class _CountingSpeaker:
+    def __init__(self, fail: set[str] = frozenset()):
+        self.calls: list[str] = []
+        self.fail = fail
+
+    async def speak(self, latex: str) -> str:
+        self.calls.append(latex)
+        if latex in self.fail:
+            raise RuntimeError("boom")
+        return f"spoken {latex}"
+
+
+def _translate(latexes, speaker, cache):
+    import asyncio
+
+    return asyncio.run(formulas.translate_formulas(latexes, speaker, cache=cache))
+
+
+def test_formula_cache_asks_the_llm_once_per_formula_across_runs(tmp_path: Path):
+    path = tmp_path / "cache.jsonl"
+    first = _CountingSpeaker()
+    out, stats = _translate(["a", "b", "a"], first, formulas.FormulaCache(path, "m"))
+    assert out == ["spoken a", "spoken b", "spoken a"]
+    assert sorted(first.calls) == ["a", "b"]  # a repeated formula is asked once
+    assert (stats.total, stats.azure, stats.cached) == (3, 3, 0)
+
+    again = _CountingSpeaker()
+    out, stats = _translate(["b", "c", "a"], again, formulas.FormulaCache(path, "m"))
+    assert out == ["spoken b", "spoken c", "spoken a"]
+    assert again.calls == ["c"]  # a new process reads the file the first one wrote
+    assert (stats.azure, stats.cached, stats.rule_based) == (3, 2, 0)
+    assert stats.as_meta()["cached"] == 2
+
+
+def test_formula_cache_is_per_model_and_skips_failures(tmp_path: Path):
+    path = tmp_path / "cache.jsonl"
+    _translate(["a"], _CountingSpeaker(), formulas.FormulaCache(path, "m1"))
+    other = _CountingSpeaker(fail={"b"})
+    out, stats = _translate(["a", "b"], other, formulas.FormulaCache(path, "m2"))
+    assert sorted(other.calls) == [
+        "a",
+        "b",
+    ]  # another model does not reuse m1's answers
+    assert (
+        out[1] == formulas.speak_latex("b")
+        and stats.failures == 1
+        and stats.rule_based == 1
+    )
+    assert (
+        formulas.FormulaCache(path, "m2").get("b") is None
+    )  # a failure is retried next time
+
+
+def test_formula_cache_survives_a_truncated_last_line(tmp_path: Path):
+    path = tmp_path / "cache.jsonl"
+    cache = formulas.FormulaCache(path, "m")
+    cache.put("a", "spoken a")
+    with path.open("a") as handle:
+        handle.write('{"k": "cut')
+    again = formulas.FormulaCache(path, "m")
+    assert again.get("a") == "spoken a" and len(again) == 1
+
+
+def test_no_cache_without_a_speaker(tmp_path: Path):
+    out, stats = _translate(
+        ["x^2"], None, formulas.FormulaCache(tmp_path / "c.jsonl", "m")
+    )
+    assert (
+        out == ["x squared"]
+        and stats.cached == 0
+        and not (tmp_path / "c.jsonl").exists()
+    )

@@ -1,8 +1,11 @@
 import asyncio
+import hashlib
+import json
 import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Protocol
 
 from backend.audioreader.ingest import chemistry
@@ -270,6 +273,49 @@ class AzureFormulaSpeaker:
             await close()
 
 
+class FormulaCache:
+    """Spoken forms the LLM already produced, kept across documents and runs.
+
+    One JSON line per formula in a single file; the key covers the model, the system prompt and the
+    LaTeX, so changing either starts afresh. Only valid LLM answers are stored.
+    """
+
+    def __init__(self, path: Path, model: str) -> None:
+        self.path = path
+        self._prefix = hashlib.sha256(
+            f"{model}\0{SYSTEM_PROMPT}\0".encode()
+        ).hexdigest()[:16]
+        self._entries: dict[str, str] = {}
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            lines = []
+        for line in lines:
+            try:
+                entry = json.loads(line)
+                self._entries[entry["k"]] = entry["v"]
+            except (ValueError, KeyError, TypeError):
+                continue  # a line cut short by a killed worker
+
+    def _key(self, latex: str) -> str:
+        return f"{self._prefix}:{hashlib.sha256(latex.encode()).hexdigest()}"
+
+    def get(self, latex: str) -> str | None:
+        return self._entries.get(self._key(latex))
+
+    def put(self, latex: str, spoken: str) -> None:
+        key = self._key(latex)
+        if self._entries.get(key) == spoken:
+            return
+        self._entries[key] = spoken
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"k": key, "v": spoken}, ensure_ascii=False) + "\n")
+
+    def __len__(self) -> int:
+        return len(self._entries)
+
+
 # --------------------------------------------------------------------------- orchestration
 
 
@@ -279,6 +325,7 @@ class FormulaStats:
     azure: int = 0
     rule_based: int = 0
     failures: int = 0
+    cached: int = 0  # of `azure`: answers taken from the cache instead of a new request
     configured: bool = False
 
     def as_meta(self) -> dict[str, Any]:
@@ -294,6 +341,7 @@ class FormulaStats:
             "azure": self.azure,
             "rule_based": self.rule_based,
             "failures": self.failures,
+            "cached": self.cached,
         }
 
 
@@ -301,63 +349,55 @@ def _valid_speech(s: str) -> bool:
     return bool(s.strip()) and "\\" not in s and "$" not in s
 
 
-async def _translate_formula(
-    index: int,
-    latex: str,
-    speaker: _FormulaSpeaker | None,
-    semaphore: asyncio.Semaphore,
-    results: list[str],
-    stats: FormulaStats,
-    completed_count: list[int],
-    on_progress: Callable[[int, int], None] | None,
-    total_count: int,
-) -> None:
-    spoken = ""
-    if speaker is not None:
-        async with semaphore:
-            try:
-                spoken = (await speaker.speak(latex)).strip()
-            except Exception:  # noqa: BLE001 - never log content; count and fall back
-                stats.failures += 1
-    if speaker is not None and _valid_speech(spoken):
-        stats.azure += 1
-    else:
-        spoken = speak_latex(latex)
-        stats.rule_based += 1
-    results[index] = spoken
-    completed_count[0] += 1
-    if on_progress:
-        on_progress(completed_count[0], total_count)
-
-
 async def translate_formulas(
     latexes: list[str],
     speaker: _FormulaSpeaker | None,
     concurrency: int = _CONCURRENCY,
     on_progress: Callable[[int, int], None] | None = None,
+    cache: FormulaCache | None = None,
 ) -> tuple[list[str], FormulaStats]:
-    """Spoken text for each formula (same order). Per-item failure falls back to rules."""
+    """Spoken text for each formula (same order). Per-item failure falls back to rules.
+
+    Each distinct formula is spoken once; answers come from ``cache`` when it has them.
+    """
     stats = FormulaStats(total=len(latexes), configured=speaker is not None)
-    results: list[str] = [""] * len(latexes)
+    unique = list(dict.fromkeys(latexes))
+    outcomes: dict[
+        str, tuple[str, str]
+    ] = {}  # latex -> (spoken, "cache" | "llm" | "rules")
     sem = asyncio.Semaphore(max(1, concurrency))
-    completed_count = [0]
-    await asyncio.gather(
-        *(
-            _translate_formula(
-                index,
-                latex,
-                speaker,
-                sem,
-                results,
-                stats,
-                completed_count,
-                on_progress,
-                len(latexes),
-            )
-            for index, latex in enumerate(latexes)
-        )
-    )
-    return results, stats
+
+    async def translate(latex: str) -> None:
+        spoken, source = "", "rules"
+        if speaker is not None:
+            cached = cache.get(latex) if cache is not None else None
+            if cached is not None:
+                spoken, source = cached, "cache"
+            else:
+                async with sem:
+                    try:
+                        spoken = (await speaker.speak(latex)).strip()
+                    except Exception:  # noqa: BLE001 - never log content; count and fall back
+                        stats.failures += 1
+                if _valid_speech(spoken):
+                    source = "llm"
+                    if cache is not None:
+                        cache.put(latex, spoken)
+        if source == "rules":
+            spoken = speak_latex(latex)
+        outcomes[latex] = (spoken, source)
+        if on_progress:
+            on_progress(len(outcomes), len(unique))
+
+    await asyncio.gather(*(translate(latex) for latex in unique))
+    for latex in latexes:
+        source = outcomes[latex][1]
+        if source == "rules":
+            stats.rule_based += 1
+        else:
+            stats.azure += 1
+            stats.cached += source == "cache"
+    return [outcomes[latex][0] for latex in latexes], stats
 
 
 def apply_formulas(
@@ -365,6 +405,7 @@ def apply_formulas(
     speaker: _FormulaSpeaker | None,
     concurrency: int = _CONCURRENCY,
     on_progress: Callable[[int, int], None] | None = None,
+    cache: FormulaCache | None = None,
 ) -> FormulaStats:
     """Fill ``spoken_text`` of formula drafts and replace inline math in text drafts."""
     jobs: list[tuple[dict[str, Any], str | None]] = []  # (draft, span or None)
@@ -379,7 +420,7 @@ def apply_formulas(
                     jobs.append((d, span))
                     latexes.append(strip_formula(span))
     results, stats = asyncio.run(
-        translate_formulas(latexes, speaker, concurrency, on_progress)
+        translate_formulas(latexes, speaker, concurrency, on_progress, cache)
     )
     for (d, span), spoken in zip(jobs, results, strict=True):
         if span is None:
