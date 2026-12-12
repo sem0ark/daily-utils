@@ -7,9 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "prettier --write ./src && eslint ./src",
-    "test": "vitest --no-isolate",
-    "test-ci": "vitest run --no-isolate",
-    "test-coverage": "vitest run --coverage --no-isolate",
+    "test": "vitest",
+    "test-ci": "vitest run",
+    "test-coverage": "vitest run --coverage",
     "preview": "vite preview"
   },
   "dependencies": {
