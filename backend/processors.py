@@ -2,40 +2,29 @@ import asyncio
 import logging
 from collections.abc import Callable
 from pathlib import Path
-from typing import Protocol
 
-from backend.converters import pdf_to_png_zip
+from backend.converters import encode_pdf, pdf_to_png_zip
 from backend.jobs import Job
 from backend.ocr import ocr
+from backend.processor_base import BaseProcessor
 
 logger = logging.getLogger(__name__)
-
-
-class Processor(Protocol):
-    """Lifecycle contract implemented by every local processor."""
-
-    async def process(self, job: Job, file_path: Path) -> None:
-        """Process one uploaded file."""
-
-    @property
-    def max_parallel_processes(self) -> int:  # type: ignore
-        """Return the number of jobs this processor can run concurrently."""
-
-    async def stop(self) -> None:
-        """Release dependencies owned by the processor."""
 
 
 class ProcessorQueue:
     """Schedule processor jobs FIFO with a bounded number of workers."""
 
-    def __init__(self, processor: Processor) -> None:
+    def __init__(self, processor: BaseProcessor) -> None:
         """Create a queue around one processor instance."""
         self.processor = processor
-        self.queue: asyncio.Queue[tuple[Job, Path]] = asyncio.Queue()
+        self.queue: asyncio.Queue[tuple[Job, Path | None]] = asyncio.Queue()
         self.workers: list[asyncio.Task[None]] = []
 
-    async def enqueue(self, job: Job, file_path: Path) -> None:
+    async def enqueue(self, job: Job, file_path: Path | None) -> None:
         """Add a job to the processor queue and start its workers."""
+        if not self.processor.queued:
+            await self.processor.process(job, file_path)
+            return
         if not self.workers:
             num_workers = self.processor.max_parallel_processes
             logger.info(f"Creating {num_workers} workers for processor")
@@ -65,7 +54,8 @@ class ProcessorQueue:
                     logger.info(
                         f"Worker {worker_id} skipping cancelled job {job.job_id}"
                     )
-                    file_path.unlink(missing_ok=True)
+                    if file_path is not None:
+                        file_path.unlink(missing_ok=True)
                 else:
                     logger.info(
                         f"Worker {worker_id} starting to process job {job.job_id}"
@@ -102,7 +92,26 @@ class ProcessorQueue:
         await self.processor.stop()
 
 
-PROCESSOR_FACTORIES: dict[str, Callable[[], Processor]] = {
+def create_audioreader() -> BaseProcessor:
+    from backend.audioreader.ingest_processor import (
+        create_processor,  # lazy: optional uv groups
+    )
+
+    return create_processor()
+
+
+def create_audioreader_tts() -> BaseProcessor:
+    from backend.audioreader.tts_processor import (
+        create_processor,  # lazy: optional uv groups
+    )
+
+    return create_processor()
+
+
+PROCESSOR_FACTORIES: dict[str, Callable[[], BaseProcessor]] = {
+    "audioreader": create_audioreader,
+    "audioreader-tts": create_audioreader_tts,
     ocr.PROCESSOR_NAME: ocr.create_processor,
     pdf_to_png_zip.PROCESSOR_NAME: pdf_to_png_zip.create_processor,
+    encode_pdf.PROCESSOR_NAME: encode_pdf.create_processor,
 }

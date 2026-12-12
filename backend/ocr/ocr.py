@@ -5,13 +5,11 @@ import shutil
 import tempfile
 from collections.abc import Awaitable, Callable
 from pathlib import Path
-from zipfile import ZipFile
-
-import fitz
-from PIL import Image
 
 from backend.config import OUTPUT_DIR
-from backend.jobs import Job
+from backend.files.inputs import prepare_images
+from backend.jobs import Job, JobRejected
+from backend.processor_base import BaseProcessor
 
 logger = logging.getLogger(__name__)
 PROCESSOR_NAME = "ocr"
@@ -52,43 +50,6 @@ def _write_checkpoint(
     )
 
 
-def _safe_extract_images(archive: Path, target: Path) -> list[Path]:
-    """Extract supported archive members while preventing path traversal."""
-    extensions = {".png", ".jpg", ".jpeg", ".webp"}
-    paths: list[Path] = []
-    target_root = target.resolve()
-    with ZipFile(archive) as source:
-        for member in source.infolist():
-            destination = (target / member.filename).resolve()
-            if target_root not in destination.parents:
-                continue
-            if Path(member.filename).suffix.lower() not in extensions:
-                continue
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            with source.open(member) as input_file, destination.open("wb") as output:
-                shutil.copyfileobj(input_file, output)
-            paths.append(destination)
-    return sorted(paths)
-
-
-def _image_paths(file_path: Path, target: Path) -> list[Path]:
-    """Convert an upload into image paths suitable for OCR processing."""
-    suffix = file_path.suffix.lower()
-    if suffix == ".pdf":
-        with fitz.open(file_path) as document:
-            paths = []
-            for page_number, page in enumerate(document, start=1):
-                image_path = target / f"page_{page_number}.png"
-                page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False).save(image_path)
-                paths.append(image_path)
-        return paths
-    if suffix == ".zip":
-        return _safe_extract_images(file_path, target)
-    with Image.open(file_path) as image:
-        image.verify()
-    return [file_path]
-
-
 async def process_ocr(
     job: Job,
     file_path: Path,
@@ -100,20 +61,27 @@ async def process_ocr(
     checkpoint = _checkpoint_path(job)
     source_cache = _source_cache_path(job, file_path)
     source_cache.parent.mkdir(parents=True, exist_ok=True)
+    source_path = file_path
     try:
-        if not source_cache.exists():
-            shutil.copyfile(file_path, source_cache)
-        image_paths = _image_paths(source_cache, temporary)
-        if not image_paths:
+        if file_path.name.lower().endswith(".pdf.enc"):
+            if not job.private("password"):
+                raise ValueError("A password is required for encrypted PDFs")
+            source_path = file_path
+        else:
+            if not source_cache.exists():
+                shutil.copyfile(file_path, source_cache)
+            source_path = source_cache
+        rendered_paths = prepare_images(source_path, temporary, job.private("password"))
+        if not rendered_paths:
             raise ValueError("No supported images found in the uploaded archive")
-        logger.info(f"[OCR] Job {job.job_id}: extracted {len(image_paths)} images")
+        logger.info(f"[OCR] Job {job.job_id}: extracted {len(rendered_paths)} images")
         with job.lock:
-            job.total_pages = len(image_paths)
+            job.total_pages = len(rendered_paths)
             job.pages = []
             job.pages_completed = 0
             job.status = "processing"
-            job.message = f"Processing {len(image_paths)} page(s)"
-        for page_number, image_path in enumerate(image_paths, start=1):
+            job.message = f"Processing {len(rendered_paths)} page(s)"
+        for page_number, image_path in enumerate(rendered_paths, start=1):
             with job.lock:
                 if job.cancelled:
                     logger.info(
@@ -137,14 +105,15 @@ async def process_ocr(
                 job.message = (
                     f"Processed page {job.pages_completed} of {job.total_pages}"
                 )
-            _write_checkpoint(job, source_cache, len(image_paths), page_number)
+            _write_checkpoint(job, source_path, len(rendered_paths), page_number)
         logger.info(f"[OCR] Job {job.job_id}: OCR processing completed successfully")
         with job.lock:
             job.status = "completed"
             job.progress = 100
             job.message = "Processing complete"
         checkpoint.unlink(missing_ok=True)
-        source_cache.unlink(missing_ok=True)
+        if source_path == source_cache:
+            source_cache.unlink(missing_ok=True)
     except Exception as exception:
         logger.exception(f"[OCR] Job {job.job_id}: OCR processing failed")
         with job.lock:
@@ -157,7 +126,7 @@ async def process_ocr(
         file_path.unlink(missing_ok=True)
 
 
-class OCRProcessor:
+class OCRProcessor(BaseProcessor):
     """Own the OCR processor's MLX dependency and lifecycle."""
 
     max_parallel_processes = 1
@@ -166,6 +135,10 @@ class OCRProcessor:
         """Create the MLX engine only when OCR is selected by the server."""
         mlx_module = importlib.import_module("backend.ocr.mlx_engine")
         self.engine = mlx_module.MLXEngine()
+
+    def validate_upload(self, job: Job, file_path: Path) -> None:
+        if job.file_name.lower().endswith(".pdf.enc") and not job.private("password"):
+            raise JobRejected(400, "A password is required for encrypted PDFs")
 
     async def process(self, job: Job, file_path: Path) -> None:
         """Run OCR using this processor's private engine."""
