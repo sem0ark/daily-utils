@@ -154,10 +154,6 @@ class PDFToPNGArchiveProcessor(BaseProcessor):
         """Run the synchronous converter as a background task."""
         await asyncio.to_thread(process_pdf_to_png_zip, job, file_path)
 
-    async def stop(self) -> None:
-        """Provide a common lifecycle interface for all processors."""
-        return
-
 
 def create_processor() -> PDFToPNGArchiveProcessor:
     """Create the PDF-to-PNG archive processor."""

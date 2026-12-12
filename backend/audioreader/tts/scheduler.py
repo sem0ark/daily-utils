@@ -17,6 +17,7 @@ from backend.audioreader.contracts import (
 from backend.audioreader.tts.cache import AudioCache, CachedAudio, cache_key
 from backend.audioreader.tts.provider import SpeechStreamProvider
 from backend.audioreader.tts.render import render_element
+from backend.resource_guard import acquire_compute_lock
 
 _logger = logging.getLogger("pdfar.tts.scheduler")
 
@@ -117,7 +118,10 @@ class TtsScheduler:
     """
 
     def __init__(
-        self, provider: SpeechStreamProvider, provider_name: str, cache: AudioCache
+        self,
+        provider: SpeechStreamProvider,
+        provider_name: str,
+        cache: AudioCache,
     ) -> None:
         self.provider = provider
         self.provider_name = provider_name
@@ -266,9 +270,10 @@ class TtsScheduler:
         job.status = TtsState.RENDERING
         started = time.monotonic()
         try:
-            rendered = await render_element(
-                self.provider, job.segment, job.voice, job.speed
-            )
+            async with acquire_compute_lock(f"TTS rendering {job.segment.element_id}"):
+                rendered = await render_element(
+                    self.provider, job.segment, job.voice, job.speed
+                )
             job.audio = await asyncio.to_thread(
                 self.cache.store, job.key, rendered.pcm, rendered.spans
             )

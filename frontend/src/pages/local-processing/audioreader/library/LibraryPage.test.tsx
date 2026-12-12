@@ -77,10 +77,13 @@ describe("LibraryPage", () => {
     expect(create).toHaveBeenCalledWith("audioreader", { document_id: "d", pages: [20, 40] });
   });
 
-  it("keeps converting a document: asks for the next 20 pages when there is room", async () => {
+  it("does not continue a document until the user asks", async () => {
     vi.spyOn(localApi, "listJobs").mockResolvedValue([job("completed", "a", [0, 20], { page_count: 100 })]);
     const create = vi.spyOn(localApi, "createJob").mockResolvedValue(job("pending", "b", [20, 40]));
     mount();
+    await screen.findByRole("button", { name: "Convert the rest of Book" });
+    expect(create).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Convert the rest of Book" }));
     await waitFor(() => expect(create).toHaveBeenCalledWith("audioreader", { document_id: "d", pages: [20, 40] }));
   });
 

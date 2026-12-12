@@ -2,6 +2,30 @@ import { useCallback, useEffect, useState } from "react";
 import { DocumentDuplicateIcon, CheckIcon } from "@heroicons/react/24/solid";
 import clsx from "clsx";
 
+const actionButtonBase =
+  "inline-flex items-center justify-center gap-1 rounded-md border-2 px-3 py-1 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:pointer-events-none disabled:opacity-50";
+
+const actionButtonVariants = {
+  default: "border-neutral-500 hover:border-blue-500",
+  primary: "border-blue-500 bg-blue-500 text-white hover:border-blue-600 hover:bg-blue-600",
+  danger: "border-red-500 text-red-700 hover:bg-red-50",
+} as const;
+
+export type ButtonVariant = keyof typeof actionButtonVariants;
+
+export function buttonClass(variant: ButtonVariant = "default"): string {
+  return clsx(actionButtonBase, actionButtonVariants[variant]);
+}
+
+export function Button({
+  variant = "default",
+  className,
+  type = "button",
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
+  return <button {...props} type={type} className={clsx(buttonClass(variant), className)} />;
+}
+
 const defaultClassName =
   "w-fit cursor-pointer rounded-lg border-2 border-neutral-200 bg-neutral-100 p-1 font-bold text-blue-500 transition-all hover:gap-4 hover:border-neutral-500 hover:text-blue-600";
 const biggerClassName =

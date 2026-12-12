@@ -27,7 +27,7 @@ export interface DocumentsOptions {
   focus?: { documentId: string; page: number };
   /** Password for the focused document, when it is encrypted (also remembered for this tab). */
   password?: string;
-  /** Convert the rest of each document in the background (default). */
+  /** @deprecated Continuation is always manual. */
   autoContinue?: boolean;
 }
 
@@ -63,7 +63,9 @@ export function useDocuments(enabled = true, options: DocumentsOptions = {}): Us
   const busy = useRef(new Set<string>());
   /** Documents whose last continue request was refused; cleared when the user acts. */
   const blocked = useRef(new Set<string>());
-  const { focus, password, autoContinue = true } = options;
+  const { focus, password } = options;
+  // Deliberately starts disabled: a hook remount must never resume conversion after reload.
+  const [continueEnabled, setContinueEnabled] = useState(false);
 
   useEffect(() => {
     alive.current = true;
@@ -115,7 +117,7 @@ export function useDocuments(enabled = true, options: DocumentsOptions = {}): Us
 
   // Auto-continue: top up each document that has room, one request at a time.
   useEffect(() => {
-    if (!enabled || !autoContinue) return;
+    if (!enabled || !continueEnabled) return;
     if (focus && password) rememberPassword(focus.documentId, password);
     for (const group of documents) {
       if (busy.current.has(group.id) || blocked.current.has(group.id) || isPaused(group.id)) continue;
@@ -138,6 +140,8 @@ export function useDocuments(enabled = true, options: DocumentsOptions = {}): Us
             await dropJobs(queued); // ... and removes
           }
           await submit(group.id, range, pw);
+          // A user action authorizes one continuation only. Never chain more work.
+          setContinueEnabled(false);
         } catch (e) {
           blocked.current.add(group.id);
           if (e instanceof LocalServerError && e.status === 400) forgetPassword(group.id);
@@ -148,7 +152,7 @@ export function useDocuments(enabled = true, options: DocumentsOptions = {}): Us
         }
       })();
     }
-  }, [documents, enabled, autoContinue, focus, password, submit, dropJobs, refresh]);
+  }, [documents, enabled, continueEnabled, focus, password, submit, dropJobs, refresh]);
 
   const upload = useCallback(async (file: File, pw?: string) => {
     const job = await localApi.submitJob<DocumentJob>(file, AUDIOREADER_PROCESSOR, pw, undefined, {
@@ -182,6 +186,7 @@ export function useDocuments(enabled = true, options: DocumentsOptions = {}): Us
 
   const resume = useCallback(
     (documentId: string) => {
+      setContinueEnabled(true);
       setPaused(documentId, false);
       blocked.current.delete(documentId);
       void refresh();
@@ -191,6 +196,7 @@ export function useDocuments(enabled = true, options: DocumentsOptions = {}): Us
 
   const retry = useCallback(
     async (group: DocumentGroup) => {
+      setContinueEnabled(true);
       setPaused(group.id, false);
       blocked.current.delete(group.id);
       const range = group.failed[0]?.meta.pages;

@@ -71,21 +71,6 @@ export function PlayerControls({ store, runner, voices, ttsAvailable }: Props) {
   useReaderShortcuts(actions);
 
   const why = !ttsAvailable ? "Audio is unavailable: the speech engine is not available on the server." : undefined;
-  const statusText =
-    status === "connecting"
-      ? "Connecting"
-      : status === "error"
-        ? "Error"
-        : status === "waiting"
-          ? "Waiting for conversion"
-          : status === "ended"
-            ? "Finished"
-            : playing
-              ? "Playing"
-              : status === "paused"
-                ? "Paused"
-                : "Ready";
-
   return (
     <div
       role="toolbar"
@@ -122,12 +107,8 @@ export function PlayerControls({ store, runner, voices, ttsAvailable }: Props) {
       >
         <ForwardIcon className="size-5" aria-hidden />
       </button>
-      <span className="w-24 shrink-0 text-sm text-neutral-800" role="status" aria-live="polite">
-        {statusText}
-      </span>
 
       <label className="flex shrink-0 items-center gap-1 text-sm">
-        <span className="sr-only sm:not-sr-only">Speed</span>
         <select
           className={field}
           value={speed}
@@ -143,7 +124,6 @@ export function PlayerControls({ store, runner, voices, ttsAvailable }: Props) {
         </select>
       </label>
       <label className="flex shrink-0 items-center gap-1 text-sm">
-        <span className="sr-only sm:not-sr-only">Voice</span>
         <select
           className={`${field} max-w-40`}
           value={voice}
@@ -159,6 +139,10 @@ export function PlayerControls({ store, runner, voices, ttsAvailable }: Props) {
           ))}
         </select>
       </label>
+
+      <span className="w-20 text-center text-sm tabular-nums" aria-label="Current page">
+        {Math.max(1, currentPage)} / {pageCount}
+      </span>
 
       <div className="ml-auto flex shrink-0 items-center gap-2">
         <button
@@ -193,19 +177,6 @@ export function PlayerControls({ store, runner, voices, ttsAvailable }: Props) {
         >
           Fit width
         </button>
-        <button
-          type="button"
-          className={`${btn} w-auto px-3 ${fit === "page" ? "border-blue-500" : ""}`}
-          aria-pressed={fit === "page"}
-          title="Fit page"
-          onClick={() => store.setViewport({ fit: "page" })}
-        >
-          Fit page
-        </button>
-        <span className="w-20 text-center text-sm tabular-nums" aria-label="Current page">
-          {Math.max(1, currentPage)} / {pageCount}
-        </span>
-        <span className="hidden text-xs text-neutral-500 xl:inline">Space play · ←/→ element · +/- zoom · 0 fit</span>
       </div>
     </div>
   );
