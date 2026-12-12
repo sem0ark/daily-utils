@@ -77,7 +77,7 @@ describe("useDocuments", () => {
     await act(() => result.current.upload(new File(["x"], "x.pdf"), "pw"));
     expect(submit.mock.calls[0][2]).toBe("pw");
     expect(submit.mock.calls[0][4]).toEqual({ pages: "0-20" });
-    expect(result.current.documents.map((d) => d.id)).toEqual(["d"]);
+    await waitFor(() => expect(result.current.documents.map((d) => d.id)).toEqual(["d"]));
     submit.mockRejectedValueOnce(new LocalServerError(413, "too big"));
     await expect(act(() => result.current.upload(new File(["x"], "y.pdf")))).rejects.toThrow("too big");
   });
