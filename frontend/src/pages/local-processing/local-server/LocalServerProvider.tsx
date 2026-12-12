@@ -25,6 +25,7 @@ export function LocalServerProvider({ children }: PropsWithChildren) {
       value={{
         isAvailable: health !== null,
         processors: health?.processors ?? [],
+        details: health?.details ?? {},
       }}
     >
       {children}
