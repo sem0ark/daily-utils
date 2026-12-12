@@ -116,6 +116,37 @@ def test_unclaimed_native_paragraph_is_recovered_in_reading_order():
     assert len(drafts[1]["words"]) == 9
 
 
+def test_recovered_paragraph_keeps_its_column_in_reading_order():
+    left = make_words("Left column paragraph the model read", x0=60, y0=200)
+    right_top = make_words(
+        "Right column paragraph the model missed entirely", x0=520, y0=200
+    )
+    right_low = make_words(
+        "Right column closing paragraph the model read", x0=520, y0=600
+    )
+    page = make_page(left + right_top + right_low)
+
+    def block(text: str, x0: float, y0: float) -> dict[str, Any]:
+        return {
+            "type": "text",
+            "bbox": [x0 - 10, y0 - 10, x0 + 400, y0 + 40],
+            "text": text,
+        }
+
+    blocks = [
+        block("Left column paragraph the model read", 60, 200),
+        block("Right column closing paragraph the model read", 520, 600),
+    ]
+    drafts, recovered = hybrid.merge_page(blocks, page)
+    assert recovered == 1
+    assert [d["spoken_text"].split()[0:2] for d in drafts] == [
+        ["Left", "column"],
+        ["Right", "column"],
+        ["Right", "column"],
+    ]
+    assert drafts[1]["spoken_text"].startswith("Right column paragraph")
+
+
 def test_margin_words_are_not_recovered():
     body = make_words("Body text that the model read correctly today", y0=300)
     running = make_words("MOEAs for solving a variant of bi-objective MCLP", y0=60)

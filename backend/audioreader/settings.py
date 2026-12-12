@@ -54,7 +54,7 @@ class Settings:
         default_factory=lambda: _split_origins(_DEFAULT_ALLOWED_ORIGINS)
     )
     max_file_size: int = 400 * 1024 * 1024
-    ingest_mode: str = "mlx"
+    ingest_mode: str = "hybrid"
     azure_endpoint: str | None = None
     azure_api_key: str | None = None
     azure_deployment: str | None = None

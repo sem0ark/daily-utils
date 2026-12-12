@@ -64,10 +64,10 @@ def parse_grounding(raw: str) -> list[dict[str, Any]]:
         if btype == "header":
             text = re.sub(r"^#+\s*", "", text)
         blocks.append({"type": btype, "bbox": bbox, "text": text})
-    return _xy_cut_sort(blocks)
+    return xy_cut_sort(blocks)
 
 
-def _xy_cut_sort(blocks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def xy_cut_sort(blocks: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Approximate reading order (recursive XY cut, as in daily-utils)."""
     if len(blocks) <= 1:
         return blocks
@@ -75,13 +75,13 @@ def _xy_cut_sort(blocks: list[dict[str, Any]]) -> list[dict[str, Any]]:
     reach = bx[0]["bbox"][2]
     for i in range(1, len(bx)):
         if bx[i]["bbox"][0] >= reach:
-            return _xy_cut_sort(bx[:i]) + _xy_cut_sort(bx[i:])
+            return xy_cut_sort(bx[:i]) + xy_cut_sort(bx[i:])
         reach = max(reach, bx[i]["bbox"][2])
     by = sorted(blocks, key=lambda b: b["bbox"][1])
     reach = by[0]["bbox"][3]
     for i in range(1, len(by)):
         if by[i]["bbox"][1] >= reach:
-            return _xy_cut_sort(by[:i]) + _xy_cut_sort(by[i:])
+            return xy_cut_sort(by[:i]) + xy_cut_sort(by[i:])
         reach = max(reach, by[i]["bbox"][3])
     return sorted(by, key=lambda b: (b["bbox"][1], b["bbox"][0]))
 
