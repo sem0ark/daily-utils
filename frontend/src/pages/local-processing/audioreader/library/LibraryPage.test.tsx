@@ -7,6 +7,7 @@ import { LocalServerError, localApi } from "../../local-server/api";
 import { LocalServerProvider } from "../../local-server/LocalServerProvider";
 import { LibraryPage } from "./LibraryPage";
 import { doc, job } from "./fixtures";
+import { clearPasswords } from "../api/sessionState";
 
 const health = {
   status: "ok",
@@ -31,6 +32,7 @@ beforeEach(() => {
   vi.spyOn(localApi, "getHealth").mockResolvedValue(health);
 });
 afterEach(() => {
+  clearPasswords();
   localStorage.clear();
   cleanup();
   vi.restoreAllMocks();

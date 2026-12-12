@@ -5,6 +5,9 @@ export const rememberPassword = (documentId: string, password: string) => void p
 export const passwordFor = (documentId: string) => passwords.get(documentId);
 export const forgetPassword = (documentId: string) => void passwords.delete(documentId);
 
+/** Forgets every remembered password (tests share module state when files are not isolated). */
+export const clearPasswords = () => passwords.clear();
+
 const PAUSED_KEY = "audioreader.paused";
 
 function readPaused(): Set<string> {

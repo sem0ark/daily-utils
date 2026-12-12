@@ -13,6 +13,7 @@ import { AUDIOREADER_PATH } from "../paths";
 import { localApi } from "../../local-server/api";
 import type { ManifestPart } from "../contracts";
 import { job } from "../library/fixtures";
+import { clearPasswords } from "../api/sessionState";
 
 const page = mockManifest.pages[0];
 const voices = [{ id: "af", label: "Heart", lang: "en" }];
@@ -24,7 +25,10 @@ function setup() {
   return { store, runner };
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  clearPasswords();
+  cleanup();
+});
 
 describe("HighlightOverlay", () => {
   it("selects the word box for a valid (element, word) pair", () => {
