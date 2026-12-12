@@ -6,19 +6,20 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-import fitz
+import pymupdf
 from PIL import Image
 
 from backend.jobs import Job
+from backend.processor_base import BaseProcessor
 
 PROCESSOR_NAME = "pdf-to-png-archive"
 PAGES_PER_ARCHIVE = 100
 ARCHIVE_PAGE_OVERLAP = 1
 
 
-def _render_page(page: fitz.Page, output: Path) -> None:
+def _render_page(page: pymupdf.Page, output: Path) -> None:
     """Render a PDF page as an optimized PNG."""
-    pixmap = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+    pixmap = page.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False)
     temporary = output.with_suffix(".tmp.png")
     pixmap.save(temporary)
     with Image.open(temporary) as image:
@@ -28,7 +29,7 @@ def _render_page(page: fitz.Page, output: Path) -> None:
 
 def _render_page_from_pdf(file_path: str, page_index: int, output_path: str) -> None:
     """Render one PDF page in a worker process."""
-    with fitz.open(file_path) as document:
+    with pymupdf.open(file_path) as document:
         _render_page(document.load_page(page_index), Path(output_path))
 
 
@@ -43,7 +44,7 @@ def process_pdf_to_png_zip(job: Job, file_path: Path) -> None:
     group_number = 1
     try:
         shutil.copyfile(file_path, temporary_pdf)
-        with fitz.open(file_path) as document:
+        with pymupdf.open(file_path) as document:
             total_pages = document.page_count
             if total_pages == 0:
                 raise ValueError("The PDF has no pages")
@@ -144,7 +145,7 @@ def process_pdf_to_png_zip(job: Job, file_path: Path) -> None:
             shutil.rmtree(work_dir, ignore_errors=True)
 
 
-class PDFToPNGArchiveProcessor:
+class PDFToPNGArchiveProcessor(BaseProcessor):
     """Provide PDF-to-PNG archive processing without optional dependencies."""
 
     max_parallel_processes = 5

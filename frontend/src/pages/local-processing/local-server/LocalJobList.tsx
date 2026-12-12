@@ -1,4 +1,4 @@
-import type { JobStatusResponse } from "./types";
+import { isJobActive, type JobStatusResponse } from "./types";
 
 export const LocalJobList = ({
   jobs,
@@ -24,7 +24,7 @@ export const LocalJobList = ({
             <div className="text-sm text-neutral-600">
               {new Date(job.created_at).toLocaleString()} · {job.status}
             </div>
-            {job.status !== "completed" && job.status !== "failed" && (
+            {isJobActive(job.status) && (
               <div className="mt-2 h-2 overflow-hidden rounded-sm border border-neutral-400 bg-neutral-100">
                 <div className="h-full bg-blue-500 transition-all duration-300" style={{ width: `${job.progress}%` }} />
               </div>
@@ -32,7 +32,7 @@ export const LocalJobList = ({
             {job.error && <div className="mt-1 text-sm font-bold text-red-600">{job.error}</div>}
           </div>
           <div className="flex shrink-0 gap-2">
-            {job.status !== "completed" && job.status !== "failed" && (
+            {isJobActive(job.status) && (
               <button
                 onClick={() => onCancel(job)}
                 className="rounded-md border-2 border-neutral-500 px-3 py-1 text-sm font-bold hover:border-red-500"

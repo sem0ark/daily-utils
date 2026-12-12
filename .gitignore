@@ -214,4 +214,12 @@ __marimo__/
 
 output
 archive
-session*
+
+# Audioreader: runtime data, local fixtures and eval runs stay out of git.
+data
+fixtures/*
+!fixtures/sample-document.pdf
+backend/audioreader/eval/runs/
+backend/audioreader/eval/cases/local/
+# Speech tables are source, not runtime data.
+!backend/audioreader/ingest/data

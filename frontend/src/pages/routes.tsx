@@ -9,6 +9,7 @@ import {
   SpeakerWaveIcon,
   CpuChipIcon,
   MagnifyingGlassIcon,
+  BookOpenIcon,
 } from "@heroicons/react/24/outline";
 
 import { Home } from "./Home";
@@ -56,6 +57,13 @@ const LocalPDFToImages = lazy(() =>
     default: m.LocalPDFToImages,
   })),
 );
+const LocalEncodePDF = lazy(() =>
+  import("./local-processing/LocalEncodePDF").then((m) => ({ default: m.LocalEncodePDF })),
+);
+
+const AudioreaderPage = lazy(() =>
+  import("./local-processing/audioreader/AudioreaderPage").then((m) => ({ default: m.AudioreaderPage })),
+);
 
 const ChatSearch = lazy(() =>
   import("./chat-search/ChatSearch").then((m) => ({
@@ -79,6 +87,8 @@ const lazyLoad = (Component: React.LazyExoticComponent<() => ReactElement>) => (
 interface NavItem {
   name: string;
   path: string;
+  /** Route pattern when it differs from `path` (e.g. a wildcard for nested sub-routes). */
+  matchPath?: string;
   description?: string;
   tags: string[]; // Added for invisible search
   icon: React.ElementType;
@@ -185,6 +195,27 @@ export const NAVIGATION_CONFIG: NavItem[] = [
     tags: ["local", "pdf", "png", "zip", "images", "convert"],
     icon: DocumentTextIcon,
     element: lazyLoad(LocalPDFToImages),
+    showInHome: true,
+    showInCommandMenu: true,
+  },
+  {
+    name: "Encode PDF",
+    path: "/local-processing/encode-pdf",
+    description: "Encrypt a PDF into a password-protected local archive.",
+    tags: ["local", "pdf", "encrypt", "security"],
+    icon: DocumentTextIcon,
+    element: lazyLoad(LocalEncodePDF),
+    showInHome: true,
+    showInCommandMenu: true,
+  },
+  {
+    name: "Local Audioreader",
+    path: "/local-processing/audioreader",
+    matchPath: "/local-processing/audioreader/*?",
+    description: "Read PDFs aloud with a local speech model and word highlights.",
+    tags: ["local", "audio", "pdf", "tts", "read aloud", "speech"],
+    icon: BookOpenIcon,
+    element: lazyLoad(AudioreaderPage),
     showInHome: true,
     showInCommandMenu: true,
   },

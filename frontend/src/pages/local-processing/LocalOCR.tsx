@@ -4,6 +4,7 @@ import { LocalProcessorNotice } from "./LocalProcessorNotice";
 import { useLocalServerDiscovery } from "./local-server/localServerContext";
 import { LocalServerProvider } from "./local-server/LocalServerProvider";
 import { LocalJobList } from "./local-server/LocalJobList";
+import { useState } from "react";
 
 export const LocalOCR = () => (
   <LocalServerProvider>
@@ -15,6 +16,7 @@ const LocalOCRContent = () => {
   const { isAvailable, processors } = useLocalServerDiscovery();
   const isEnabled = isAvailable && processors.includes("ocr");
   const { runJob, cancelJob, downloadJob, previewJob, history } = useLocalJob("ocr");
+  const [password, setPassword] = useState("");
   return (
     <div className="mx-auto max-w-4xl">
       <h1 className="mb-8 text-center text-3xl font-bold">Local OCR</h1>
@@ -25,10 +27,20 @@ const LocalOCRContent = () => {
 
         {isEnabled && (
           <FileUpload
-            allowedFileTypes={["image/*", "application/pdf", ".pdf", ".zip"]}
+            allowedFileTypes={["image/*", "application/pdf", ".pdf", ".pdf.enc", ".zip"]}
             onFileUpload={(files) => {
-              for (const file of files) void runJob(file);
+              for (const file of files) void runJob(file, password || undefined);
             }}
+          />
+        )}
+
+        {isEnabled && (
+          <input
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder="Password for .pdf.enc files (optional)"
+            className="h-10 rounded-lg border-2 border-neutral-200 bg-neutral-100 p-2"
           />
         )}
 

@@ -1,0 +1,1060 @@
+[
+ {
+  "id": "synthetic-quadratic",
+  "source": "synthetic",
+  "category": "equation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "a^2 + b^2 = c^2",
+  "expected": "a squared plus b squared equals c squared",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-energy",
+  "source": "synthetic",
+  "category": "equation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "E = mc^2",
+  "expected": "E equals m c squared",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-fraction",
+  "source": "synthetic",
+  "category": "equation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\frac{a}{b}",
+  "expected": "a over b",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-fraction-expr",
+  "source": "synthetic",
+  "category": "equation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\frac{x+1}{x-1}",
+  "expected": "x plus one over x minus one",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-sqrt",
+  "source": "synthetic",
+  "category": "equation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\sqrt{x^2+y^2}",
+  "expected": "the square root of x squared plus y squared",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-integral",
+  "source": "synthetic",
+  "category": "equation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\int_0^1 f(x)\\,dx",
+  "expected": "the integral from zero to one of f of x, d x",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-sum-over-set",
+  "source": "synthetic",
+  "category": "sum_product",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\sum_{k \\in K}",
+  "expected": "the sum over k in K",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-sum-range",
+  "source": "synthetic",
+  "category": "sum_product",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\sum_{i=1}^{n} x_i",
+  "expected": "the sum from i equals one to n of x sub i",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-product",
+  "source": "synthetic",
+  "category": "sum_product",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\prod_{j=1}^{m} p_j",
+  "expected": "the product from j equals one to m of p sub j",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-greek-sum",
+  "source": "synthetic",
+  "category": "equation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\alpha + \\beta = \\gamma",
+  "expected": "alpha plus beta equals gamma",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-power",
+  "source": "synthetic",
+  "category": "subscript_superscript",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "x^{n+1}",
+  "expected": "x to the power n plus one",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-cube",
+  "source": "synthetic",
+  "category": "subscript_superscript",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "r^3",
+  "expected": "r cubed",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-limit",
+  "source": "synthetic",
+  "category": "equation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\lim_{n \\to \\infty} a_n = 0",
+  "expected": "the limit as n goes to infinity of a sub n equals zero",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-subset",
+  "source": "synthetic",
+  "category": "set_notation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "A \\subseteq B",
+  "expected": "A is a subset of or equal to B",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-union",
+  "source": "synthetic",
+  "category": "set_notation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "A \\cup B",
+  "expected": "A union B",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-not-in",
+  "source": "synthetic",
+  "category": "set_notation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "x \\notin S",
+  "expected": "x is not in S",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-quantifiers",
+  "source": "synthetic",
+  "category": "set_notation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\forall x \\exists y: y > x",
+  "expected": "for all x there exists y such that y is greater than x",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-maxwell",
+  "source": "synthetic",
+  "category": "equation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\nabla \\cdot \\mathbf{E} = \\rho/\\epsilon_0",
+  "expected": "nabla dot E equals rho over epsilon sub zero",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-arrow-function",
+  "source": "synthetic",
+  "category": "equation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "f: X \\to Y",
+  "expected": "f from X to Y",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-partial",
+  "source": "synthetic",
+  "category": "equation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\partial u / \\partial t",
+  "expected": "partial u over partial t",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-bar",
+  "source": "synthetic",
+  "category": "equation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\bar{x}",
+  "expected": "x bar",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-p-small",
+  "source": "synthetic",
+  "category": "statistics",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "p < 0.001",
+  "expected": "p is less than zero point zero zero one",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-p-exact",
+  "source": "synthetic",
+  "category": "statistics",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "p = 0.03",
+  "expected": "p equals zero point zero three",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-correlation",
+  "source": "synthetic",
+  "category": "statistics",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "r = -0.82",
+  "expected": "r equals minus zero point eight two",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-t-test",
+  "source": "synthetic",
+  "category": "statistics",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "t(24) = 2.31, p = .029",
+  "expected": "t of twenty-four equals two point three one, p equals zero point zero two nine",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-ci",
+  "source": "synthetic",
+  "category": "statistics",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "95% CI [1.2, 3.4]",
+  "expected": "ninety-five percent C I, one point two to three point four",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-sample-size",
+  "source": "synthetic",
+  "category": "statistics",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "n = 1,024",
+  "expected": "n equals one thousand twenty-four",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-chi-square",
+  "source": "synthetic",
+  "category": "statistics",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "χ2(3) = 7.81",
+  "expected": "chi squared of three equals seven point eight one",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-mean-sd",
+  "source": "synthetic",
+  "category": "statistics",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\bar{x} = 4.2 \\pm 0.3",
+  "expected": "x bar equals four point two plus or minus zero point three",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-r-squared",
+  "source": "synthetic",
+  "category": "statistics",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "R^2 = 0.94",
+  "expected": "R squared equals zero point nine four",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-sci-caret",
+  "source": "synthetic",
+  "category": "scientific_notation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "4.43 x 10^-5",
+  "expected": "four point four three times ten to the minus five",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-sci-e",
+  "source": "synthetic",
+  "category": "scientific_notation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "1.2e-3",
+  "expected": "one point two times ten to the minus three",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-avogadro",
+  "source": "synthetic",
+  "category": "scientific_notation",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "6.022 \\times 10^{23} mol^{-1}",
+  "expected": "six point zero two two times ten to the twenty-three per mole",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-accel",
+  "source": "synthetic",
+  "category": "unit",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "m/s^2",
+  "expected": "meters per second squared",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-density-unit",
+  "source": "synthetic",
+  "category": "unit",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "kg m^-3",
+  "expected": "kilograms per cubic meter",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-micro",
+  "source": "synthetic",
+  "category": "unit",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "5 µm",
+  "expected": "five micrometers",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-kiloohm",
+  "source": "synthetic",
+  "category": "unit",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "3 kΩ",
+  "expected": "three kilohms",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-celsius",
+  "source": "synthetic",
+  "category": "unit",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "25 °C",
+  "expected": "twenty-five degrees Celsius",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-molar-heat",
+  "source": "synthetic",
+  "category": "unit",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "J mol^{-1} K^{-1}",
+  "expected": "joules per mole kelvin",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-water",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "H2O",
+   "expected": "water",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-co2",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "CO2",
+   "expected": "carbon dioxide",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-hematite",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "Fe2O3",
+   "expected": "iron three oxide",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-silica",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "SiO2",
+   "expected": "silicon dioxide",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-hydroxide",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "Ca(OH)2",
+   "expected": "calcium hydroxide",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-sulfate-ion",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "SO_4^{2-}",
+   "expected": "sulfate",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-ion",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "Fe3+",
+   "expected": "iron three plus",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-for-loop",
+  "source": "synthetic",
+  "category": "pseudocode",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "for i ← 1 to n do",
+  "expected": "for i is set to one to n do",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-max-update",
+  "source": "synthetic",
+  "category": "pseudocode",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "if x[i] > max then max ← x[i]",
+  "expected": "if x sub i is greater than max then max is set to x sub i",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-while",
+  "source": "synthetic",
+  "category": "pseudocode",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "while lo ≤ hi do",
+  "expected": "while lo is less than or equal to hi do",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-increment",
+  "source": "synthetic",
+  "category": "pseudocode",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "x ← x + 1",
+  "expected": "x is set to x plus one",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-big-o",
+  "source": "synthetic",
+  "category": "pseudocode",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "O(n log n)",
+  "expected": "O of n log n",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-recurrence",
+  "source": "synthetic",
+  "category": "pseudocode",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "T(n) = 2T(n/2) + O(n)",
+  "expected": "T of n equals two T of n over two plus O of n",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-git",
+  "source": "synthetic",
+  "category": "code",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "git commit -m",
+  "expected": "git commit dash m",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-not-equal",
+  "source": "synthetic",
+  "category": "code",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "x != y",
+  "expected": "x is not equal to y",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-logical-and",
+  "source": "synthetic",
+  "category": "code",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "a && b",
+  "expected": "a and b",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-text-command",
+  "source": "synthetic",
+  "category": "latex_edge",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\text{if } x > 0",
+  "expected": "if x is greater than zero",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-left-right",
+  "source": "synthetic",
+  "category": "latex_edge",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\left( \\frac{a}{b} \\right)^2",
+  "expected": "the quantity a over b, squared",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-matrix",
+  "source": "synthetic",
+  "category": "latex_edge",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "\\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}",
+  "expected": "the matrix with rows one, zero and zero, one",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-dollar-wrapped",
+  "source": "synthetic",
+  "category": "latex_edge",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "$x_i$",
+  "expected": "x sub i",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-empty",
+  "source": "synthetic",
+  "category": "edge",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "",
+  "expected": "",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-whitespace",
+  "source": "synthetic",
+  "category": "edge",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "   ",
+  "expected": "",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-lone-dot",
+  "source": "synthetic",
+  "category": "edge",
+  "tags": [
+   "synthetic"
+  ],
+  "input": ".",
+  "expected": "",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-lone-star",
+  "source": "synthetic",
+  "category": "edge",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "*",
+  "expected": "",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-equation-label",
+  "source": "synthetic",
+  "category": "edge",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "(1)",
+  "expected": "equation one",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-long-sum",
+  "source": "synthetic",
+  "category": "edge",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "a_1 + a_2 + a_3 + a_4 + a_5 + a_6 + a_7 + a_8 + a_9 + a_{10} + a_{11} + a_{12}",
+  "expected": "a sub one plus a sub two plus a sub three plus a sub four plus a sub five plus a sub six plus a sub seven plus a sub eight plus a sub nine plus a sub ten plus a sub eleven plus a sub twelve",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-mixed-where",
+  "source": "synthetic",
+  "category": "mixed_prose",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "where x_i is the i-th element and n \\geq 2",
+  "expected": "where x sub i is the i th element and n is greater than or equal to two",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-mixed-figure",
+  "source": "synthetic",
+  "category": "mixed_prose",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "Figure 3: y = 2x + 1",
+  "expected": "Figure three: y equals two x plus one",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-mixed-size",
+  "source": "synthetic",
+  "category": "mixed_prose",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "for all k in K, with |K| = 5",
+  "expected": "for all k in K, with the size of K equals five",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-long-elastic-net",
+  "source": "synthetic",
+  "category": "long",
+  "tags": [
+   "synthetic",
+   "long"
+  ],
+  "input": "L(\\beta) = \\frac{1}{2N}\\sum_{i=1}^{N}\\left(y_i - x_i^{T}\\beta\\right)^2 + \\lambda_1 \\sum_{j=1}^{p}|\\beta_j| + \\frac{\\lambda_2}{2}\\sum_{j=1}^{p}\\beta_j^2 \\quad (7)",
+  "expected": "L of beta equals one over two N the sum from i equals one to N of the quantity y sub i minus x sub i transpose beta, squared, plus lambda sub one the sum from j equals one to p of the absolute value of beta sub j, plus lambda sub two over two the sum from j equals one to p of beta sub j squared, equation seven",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-long-quadratic-formula",
+  "source": "synthetic",
+  "category": "long",
+  "tags": [
+   "synthetic",
+   "long"
+  ],
+  "input": "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a} \\quad \\text{where } \\Delta = b^2 - 4ac \\text{ is the discriminant, and the equation has two real roots whenever } \\Delta > 0",
+  "expected": "x equals minus b plus or minus the square root of b squared minus four a c, all over two a, where capital delta equals b squared minus four a c is the discriminant, and the equation has two real roots whenever capital delta is greater than zero",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-long-lorenz",
+  "source": "synthetic",
+  "category": "long",
+  "tags": [
+   "synthetic",
+   "long"
+  ],
+  "input": "\\begin{aligned} \\dot{x} &= \\sigma (y - x), \\\\ \\dot{y} &= x (\\rho - z) - y, \\\\ \\dot{z} &= x y - \\beta z, \\end{aligned} \\quad \\text{with } \\sigma = 10, \\rho = 28, \\beta = 8/3",
+  "expected": "x dot equals sigma times the quantity y minus x, y dot equals x times the quantity rho minus z, minus y, z dot equals x y minus beta z, with sigma equals ten, rho equals twenty-eight, beta equals eight over three",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-long-bayes",
+  "source": "synthetic",
+  "category": "long",
+  "tags": [
+   "synthetic",
+   "long"
+  ],
+  "input": "P(\\theta \\mid D) = \\frac{P(D \\mid \\theta)\\,P(\\theta)}{\\int_{\\Theta} P(D \\mid \\theta^{\\prime})\\,P(\\theta^{\\prime})\\,d\\theta^{\\prime}} = \\frac{\\prod_{i=1}^{n} p(x_i \\mid \\theta)\\,\\pi(\\theta)}{Z}",
+  "expected": "P of theta given D equals P of D given theta P of theta, over the integral over capital theta of P of D given theta prime P of theta prime, d theta prime, which equals the product from i equals one to n of p of x sub i given theta, pi of theta, over Z",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-long-polynomial",
+  "source": "synthetic",
+  "category": "long",
+  "tags": [
+   "synthetic",
+   "long"
+  ],
+  "input": "p(x) = a_0 + a_1 x + a_2 x^2 + a_3 x^3 + a_4 x^4 + a_5 x^5 + a_6 x^6 + a_7 x^7 + a_8 x^8 + a_9 x^9 + a_{10} x^{10}",
+  "expected": "p of x equals a sub zero plus a sub one x plus a sub two x squared plus a sub three x cubed plus a sub four x to the power four plus a sub five x to the power five plus a sub six x to the power six plus a sub seven x to the power seven plus a sub eight x to the power eight plus a sub nine x to the power nine plus a sub ten x to the power ten",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-long-determinant",
+  "source": "synthetic",
+  "category": "long",
+  "tags": [
+   "synthetic",
+   "long"
+  ],
+  "input": "A = \\begin{pmatrix} a_{11} & a_{12} & a_{13} \\\\ a_{21} & a_{22} & a_{23} \\\\ a_{31} & a_{32} & a_{33} \\end{pmatrix}, \\quad \\det(A) = a_{11}a_{22}a_{33} + a_{12}a_{23}a_{31} + a_{13}a_{21}a_{32} - a_{13}a_{22}a_{31} - a_{12}a_{21}a_{33} - a_{11}a_{23}a_{32}",
+  "expected": "A equals the matrix with rows a sub one one, a sub one two, a sub one three; a sub two one, a sub two two, a sub two three; a sub three one, a sub three two, a sub three three; the determinant of A equals a sub one one a sub two two a sub three three plus a sub one two a sub two three a sub three one plus a sub one three a sub two one a sub three two minus a sub one three a sub two two a sub three one minus a sub one two a sub two one a sub three three minus a sub one one a sub two three a sub three two",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-long-taylor",
+  "source": "synthetic",
+  "category": "long",
+  "tags": [
+   "synthetic",
+   "long"
+  ],
+  "input": "f(x) = f(a) + f^{\\prime}(a)(x-a) + \\frac{f^{\\prime\\prime}(a)}{2!}(x-a)^2 + \\frac{f^{(3)}(a)}{3!}(x-a)^3 + \\cdots + \\frac{f^{(n)}(a)}{n!}(x-a)^n + R_n(x)",
+   "expected": "f of x equals f of a plus f prime of a times x minus a, plus f double prime of a over two factorial times x minus a, squared, plus f third derivative of a over three factorial times x minus a, cubed, plus dot dot dot, plus f n-th derivative of a over n factorial times x minus a, to the power n, plus R sub n of x",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-long-normal-density",
+  "source": "synthetic",
+  "category": "long",
+  "tags": [
+   "synthetic",
+   "long"
+  ],
+  "input": "f(x \\mid \\mu, \\sigma^2) = \\frac{1}{\\sqrt{2\\pi\\sigma^2}} \\exp\\left(-\\frac{(x-\\mu)^2}{2\\sigma^2}\\right), \\quad -\\infty < x < \\infty",
+  "expected": "f of x given mu and sigma squared equals one over the square root of two pi sigma squared, times the exponential of minus x minus mu, squared, over two sigma squared, for minus infinity is less than x is less than infinity",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-long-constraints",
+  "source": "synthetic",
+  "category": "long",
+  "tags": [
+   "synthetic",
+   "long"
+  ],
+  "input": "\\sum_{j \\in J} y_{lj} \\leq b_l \\quad \\forall l \\in L, \\quad x_{ki} \\leq \\sum_{l \\in L(k)} \\sum_{j \\in J(i)} y_{lj} \\quad \\forall k \\in K, \\forall i \\in I, \\quad x_{ki}, y_{lj} \\in \\{0,1\\}",
+  "expected": "the sum over j in J of y sub l j is less than or equal to b sub l for all l in L, x sub k i is less than or equal to the sum over l in L of k, the sum over j in J of i, of y sub l j for all k in K, for all i in I, x sub k i and y sub l j in the set zero, one",
+  "previous_paragraphs": [
+   "Let G be a weighted graph. We study how the running time of the search grows with the number of vertices and how the error depends on the sampling rate."
+  ]
+ },
+ {
+  "id": "synthetic-phosphate-ion",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "PO_4^{3-}",
+   "expected": "phosphate",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-alumina",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "Al2O3",
+   "expected": "aluminum oxide",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-soda",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "Na2O",
+   "expected": "sodium oxide",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-sulfuric-acid",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "H2SO4",
+   "expected": "sulfuric acid",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-table-salt",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "NaCl",
+   "expected": "sodium chloride",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-decomposition",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "CaCO3 → CaO + CO2",
+   "expected": "calcium carbonate yields calcium oxide plus carbon dioxide",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-combustion",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "2H2 + O2 → 2H2O",
+   "expected": "two hydrogen plus oxygen yields two water",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-copper-reduction",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "Cu2+ + 2e− → Cu",
+   "expected": "copper two plus plus two electrons yields copper",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-ammonium",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "NH4+",
+   "expected": "ammonium",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-sodium-silicate-comp",
+  "source": "synthetic",
+  "category": "chemical",
+  "tags": [
+   "synthetic"
+  ],
+  "input": "25Na2O-75SiO2 (mol%)",
+   "expected": "twenty-five mole percent sodium oxide, seventy-five mole percent silicon dioxide",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-long-fourier",
+  "source": "synthetic",
+  "category": "long",
+  "tags": [
+   "synthetic",
+   "long"
+  ],
+  "input": "f(x) = \\frac{a_0}{2} + \\sum_{n=1}^{\\infty} \\left( a_n \\cos\\frac{n\\pi x}{L} + b_n \\sin\\frac{n\\pi x}{L} \\right), \\quad a_n = \\frac{1}{L}\\int_{-L}^{L} f(x)\\cos\\frac{n\\pi x}{L}\\,dx",
+  "expected": "f of x equals a sub zero over two plus the sum from n equals one to infinity of the quantity a sub n cosine of n pi x over L plus b sub n sine of n pi x over L, where a sub n equals one over L the integral from minus L to L of f of x cosine of n pi x over L, d x",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-long-kl-divergence",
+  "source": "synthetic",
+  "category": "long",
+  "tags": [
+   "synthetic",
+   "long"
+  ],
+  "input": "D_{KL}(P \\parallel Q) = \\sum_{x \\in \\mathcal{X}} P(x) \\log \\frac{P(x)}{Q(x)} = \\mathbb{E}_{x \\sim P}\\left[\\log P(x) - \\log Q(x)\\right] \\geq 0, \\quad \\text{with equality iff } P = Q",
+  "expected": "D sub K L of P parallel to Q equals the sum over x in script X of P of x times log of P of x over Q of x, which equals the expectation over x distributed as P of the quantity log P of x minus log Q of x, is greater than or equal to zero, with equality if and only if P equals Q",
+  "previous_paragraphs": []
+ },
+ {
+  "id": "synthetic-long-schroedinger",
+  "source": "synthetic",
+  "category": "long",
+  "tags": [
+   "synthetic",
+   "long"
+  ],
+  "input": "i\\hbar \\frac{\\partial}{\\partial t}\\Psi(\\mathbf{r},t) = \\left[ -\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r},t) \\right]\\Psi(\\mathbf{r},t), \\quad \\int |\\Psi(\\mathbf{r},t)|^2 \\, d^3 r = 1",
+  "expected": "i h bar the partial derivative with respect to t of capital psi of r and t equals the quantity minus h bar squared over two m nabla squared plus V of r and t, applied to capital psi of r and t, with the integral of the absolute value of capital psi of r and t, squared, d cubed r, equal to one",
+  "previous_paragraphs": []
+ }
+]
