@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { localApi } from "./api";
-import type { JobStatus, JobStatusResponse } from "./types";
+import { isJobActive, type JobStatus, type JobStatusResponse } from "./types";
 
 export function useLocalJob(processor: string, resultMode: "pages" | "file" = "pages") {
   const [status, setStatus] = useState<JobStatus | "idle">("idle");
@@ -29,7 +29,7 @@ export function useLocalJob(processor: string, resultMode: "pages" | "file" = "p
   }, []);
 
   const runJob = useCallback(
-    async (file: File) => {
+    async (file: File, password?: string) => {
       jobId.current = null;
       setStatus("pending");
       setProgress(0);
@@ -41,7 +41,7 @@ export function useLocalJob(processor: string, resultMode: "pages" | "file" = "p
       setError(null);
 
       try {
-        const id = await localApi.submitJob(file, processor);
+        const id = (await localApi.submitJob(file, processor, password)).job_id;
         jobId.current = id;
         refreshHistory();
 
@@ -66,6 +66,7 @@ export function useLocalJob(processor: string, resultMode: "pages" | "file" = "p
             setError(state.error || state.message);
             return;
           }
+          if (state.status === "cancelled") return;
           timers.current.set(
             id,
             window.setTimeout(() => void poll(), 1000),
@@ -89,7 +90,7 @@ export function useLocalJob(processor: string, resultMode: "pages" | "file" = "p
         if (timer !== undefined) window.clearTimeout(timer);
         timers.current.delete(cancelledJobId);
         try {
-          await localApi.cancelJob(cancelledJobId);
+          await localApi.deleteJob(cancelledJobId);
         } catch {
           // The job may have completed between polling and cancellation.
         }
@@ -159,7 +160,7 @@ export function useLocalJob(processor: string, resultMode: "pages" | "file" = "p
         const jobs = await localApi.listJobs(processor);
         if (isCancelled) return;
         setHistory(jobs);
-        if (jobs.some((job) => job.status !== "completed" && job.status !== "failed")) {
+        if (jobs.some((job) => isJobActive(job.status))) {
           historyTimer = window.setTimeout(() => void poll(), 1000);
         }
       } catch {
