@@ -1,9 +1,7 @@
 import os
 from pathlib import Path
 
-DEFAULT_ALLOWED_ORIGINS = (
-    "http://localhost:5173,http://127.0.0.1:5173,https://sem0ark.github.io"
-)
+DEFAULT_ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174,https://sem0ark.github.io"
 
 
 HOST = os.getenv("DAILY_UTILS_HOST", "127.0.0.1")

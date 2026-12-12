@@ -1,49 +1,108 @@
 import logging
+import mimetypes
 import tempfile
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import (
-    FastAPI,
-    Form,
-    HTTPException,
-    Request,
-    Response,
-    UploadFile,
-)
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, ValidationError
+from starlette.datastructures import UploadFile
 
 from backend.config import MAX_FILE_SIZE, allowed_origins
-from backend.jobs import JobStore
+from backend.jobs import ACTIVE_STATUSES, Job, JobRejected, JobStore
+from backend.processor_base import BaseProcessor
 from backend.processors import PROCESSOR_FACTORIES, ProcessorQueue
 
 logger = logging.getLogger(__name__)
 
+_AUDIO_CACHE_CONTROL = "private, max-age=3600"
 
-def create_app(supported_processors: list[str] | None = None) -> FastAPI:
-    """Build an API exposing only the processors selected at startup."""
-    enabled_processors = set(supported_processors or [])
-    unsupported_processors = enabled_processors - PROCESSOR_FACTORIES.keys()
-    if unsupported_processors:
-        names = ", ".join(sorted(unsupported_processors))
+mimetypes.add_type("audio/wav", ".wav")  # platform tables disagree (audio/x-wav)
+
+
+class JobCreate(BaseModel):
+    processor: str
+    params: dict[str, Any] = {}
+
+
+class JobUpdate(BaseModel):
+    params: dict[str, Any]
+
+
+def _rejection(rejection: JobRejected) -> HTTPException:
+    return HTTPException(rejection.status_code, rejection.detail)
+
+
+async def _save_upload(upload: UploadFile, job: Job) -> Path:
+    """Stream an upload to a temporary file, enforcing the size limit."""
+    suffix = Path(upload.filename or "upload").suffix or ".bin"
+    temporary = Path(tempfile.gettempdir()) / f"{job.job_id}{suffix}"
+    size = 0
+    with temporary.open("wb") as output:
+        while chunk := await upload.read(1024 * 1024):
+            size += len(chunk)
+            if size > MAX_FILE_SIZE:
+                temporary.unlink(missing_ok=True)
+                raise HTTPException(413, "File is too large")
+            output.write(chunk)
+    if size == 0:
+        temporary.unlink(missing_ok=True)
+        raise HTTPException(400, "File is empty")
+    logger.info(f"File accepted for job {job.job_id}: {size / (1024 * 1024):.2f}MB")
+    return temporary
+
+
+def _result_response(path: Path, download: bool) -> FileResponse:
+    media_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+    headers = (
+        {"Cache-Control": _AUDIO_CACHE_CONTROL}
+        if media_type.startswith("audio/")
+        else {}
+    )
+    return FileResponse(
+        path,
+        media_type=media_type,
+        filename=path.name,
+        content_disposition_type="attachment" if download else "inline",
+        headers=headers,
+    )
+
+
+def create_app(
+    supported_processors: list[str] | None = None,
+    prepared_processors: dict[str, BaseProcessor] | None = None,
+) -> FastAPI:
+    """Build an API exposing only the processors selected at startup.
+
+    ``prepared_processors`` supplies already configured instances (tests) instead of
+    the default factories.
+    """
+    prepared = prepared_processors or {}
+    selected = set(supported_processors or [])
+    unsupported = selected - PROCESSOR_FACTORIES.keys()
+    if unsupported:
+        names = ", ".join(sorted(unsupported))
         raise ValueError(f"Unsupported processors: {names}")
 
     store = JobStore()
     processors: dict[str, ProcessorQueue] = {
-        name: ProcessorQueue(factory())
-        for name, factory in PROCESSOR_FACTORIES.items()
-        if name in enabled_processors
+        name: ProcessorQueue(prepared.get(name) or PROCESSOR_FACTORIES[name]())
+        for name in sorted(selected | prepared.keys())
     }
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
-        """Stop enabled processors when the application shuts down."""
+        """Restore persisted jobs, and stop every processor on shutdown."""
+        for queue in processors.values():
+            for job in queue.processor.restore():
+                store.add(job)
         yield
-        for processor in processors.values():
-            await processor.stop()
+        for queue in processors.values():
+            await queue.stop()
 
     app = FastAPI(
         title="Daily Utils Local API",
@@ -68,85 +127,120 @@ def create_app(supported_processors: list[str] | None = None) -> FastAPI:
 
         return response
 
+    def require_job(job_id: str) -> Job:
+        job = store.get(job_id)
+        if job is None:
+            raise HTTPException(404, "Job not found")
+        return job
+
+    def status_of(job: Job) -> dict[str, Any]:
+        processors[job.processor].processor.refresh(job)
+        return job.status_response()
+
+    def require_processor(name: str) -> ProcessorQueue:
+        if name not in processors:
+            logger.warning(f"Rejected request: processor '{name}' not enabled")
+            raise HTTPException(400, "Processor is not enabled")
+        return processors[name]
+
+    async def create_file_job(form: Any) -> dict[str, Any]:
+        upload = form.get("file")
+        processor = str(form.get("processor") or "")
+        if not isinstance(upload, UploadFile):
+            raise HTTPException(422, "A file is required")
+        queue = require_processor(processor)
+        file_name = upload.filename or "upload"
+        job = store.create(processor, file_name)
+        for (
+            field_name,
+            value,
+        ) in form.items():  # extra text fields stay private to the processor
+            if isinstance(value, str) and field_name != "processor" and value:
+                job.meta[f"_{field_name}"] = value
+        temporary: Path | None = None
+        try:
+            temporary = await _save_upload(upload, job)
+            queue.processor.validate_upload(job, temporary)
+            await queue.enqueue(job, temporary)
+        except BaseException as error:
+            store.remove(job.job_id)
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+            if isinstance(error, JobRejected):
+                raise _rejection(error) from error
+            raise
+        return status_of(job)
+
+    async def create_json_job(request: Request) -> dict[str, Any]:
+        try:
+            body = JobCreate.model_validate(await request.json())
+        except (ValidationError, ValueError) as error:
+            raise HTTPException(422, "Invalid job request") from error
+        queue = require_processor(body.processor)
+        job = store.create(body.processor, body.processor)
+        job.params = body.params
+        try:
+            queue.processor.validate_params(job)
+            await queue.enqueue(job, None)
+        except JobRejected as rejection:
+            store.remove(job.job_id)
+            raise _rejection(rejection) from rejection
+        return status_of(job)
+
     @app.get("/health")
     async def health() -> dict[str, Any]:
-        """Report API availability and the enabled processors."""
+        """Report API availability and what each enabled processor can do."""
 
         return {
             "status": "ok",
             "processors": sorted(processors),
+            "details": {
+                name: queue.processor.health() for name, queue in processors.items()
+            },
         }
 
     @app.post("/v1/jobs", status_code=202)
-    async def create_job(
-        file: UploadFile,
-        processor: str = Form(...),
-    ) -> dict[str, str]:
-        """Store an upload and schedule an enabled processor."""
-        if processor not in enabled_processors:
-            logger.warning(f"Rejected upload: processor '{processor}' not enabled")
-            raise HTTPException(400, "Processor is not enabled")
-        job = store.create(processor, file.filename or "upload")
-        logger.info(
-            f"Uploading file for job {job.job_id}: {file.filename} (processor: {processor})"
-        )
-        suffix = Path(file.filename or "upload").suffix or ".bin"
-        temporary = Path(tempfile.gettempdir()) / f"{job.job_id}{suffix}"
-        size = 0
-        with temporary.open("wb") as output:
-            while chunk := await file.read(1024 * 1024):
-                size += len(chunk)
-                if size > MAX_FILE_SIZE:
-                    temporary.unlink(missing_ok=True)
-                    size_mb = size / (1024 * 1024)
-                    max_mb = MAX_FILE_SIZE / (1024 * 1024)
-                    logger.warning(
-                        f"File rejected for job {job.job_id}: {size_mb:.2f}MB exceeds limit of {max_mb:.2f}MB"
-                    )
-                    raise HTTPException(413, "File is too large")
-                output.write(chunk)
-        if size == 0:
-            temporary.unlink(missing_ok=True)
-            logger.warning(f"File rejected for job {job.job_id}: empty file")
-            raise HTTPException(400, "File is empty")
-        size_mb = size / (1024 * 1024)
-        logger.info(f"File accepted for job {job.job_id}: {size_mb:.2f}MB")
-        await processors[processor].enqueue(job, temporary)
-
-        return {"job_id": job.job_id}
+    async def create_job(request: Request) -> dict[str, Any]:
+        """Create a job from a multipart upload or from a JSON body."""
+        if request.headers.get("content-type", "").startswith("application/json"):
+            return await create_json_job(request)
+        return await create_file_job(await request.form())
 
     @app.get("/v1/jobs")
     async def list_jobs(processor: str) -> list[dict[str, Any]]:
         """List all retained jobs for a processor, including active jobs."""
-        if processor not in enabled_processors:
-            raise HTTPException(400, "Processor is not enabled")
-        return [job.status_response() for job in store.list(processor)]
+        require_processor(processor)
+        return [status_of(job) for job in store.list(processor)]
 
     @app.get("/v1/jobs/{job_id}")
     async def get_job(job_id: str) -> dict[str, Any]:
         """Return progress information for one submitted job."""
-        job = store.get(job_id)
+        return status_of(require_job(job_id))
 
-        if job is None:
-            raise HTTPException(404, "Job not found")
-
-        return job.status_response()
+    @app.patch("/v1/jobs/{job_id}")
+    async def update_job(job_id: str, body: JobUpdate) -> dict[str, Any]:
+        """Change the parameters of a running job."""
+        job = require_job(job_id)
+        try:
+            await processors[job.processor].processor.update(job, body.params)
+        except JobRejected as rejection:
+            raise _rejection(rejection) from rejection
+        return status_of(job)
 
     @app.get("/v1/jobs/{job_id}/result")
     async def get_result(job_id: str) -> Response:
         """Return completed OCR pages or explain why they are unavailable."""
-        job = store.get(job_id)
-
-        if job is None:
-            raise HTTPException(404, "Job not found")
+        job = require_job(job_id)
 
         with job.lock:
             if job.status != "completed":
                 raise HTTPException(409, "Job not completed")
-            if job.processor == "pdf-to-png-archive":
+            if job.processor in {"pdf-to-png-archive", "encode-pdf"}:
                 files = [
                     {
-                        "name": (f"{Path(job.file_name).stem}-images-{index:03d}.zip"),
+                        "name": path.name
+                        if job.processor == "encode-pdf"
+                        else f"{Path(job.file_name).stem}-images-{index:03d}.zip",
                         "file_name": path.name,
                         "url": f"/v1/jobs/{job_id}/result/{path.name}",
                     }
@@ -159,41 +253,36 @@ def create_app(supported_processors: list[str] | None = None) -> FastAPI:
             return JSONResponse(content={"pages": job.pages})
 
     @app.get("/v1/jobs/{job_id}/result/{file_name}")
-    async def get_result_file(job_id: str, file_name: str) -> Response:
-        """Download one page-group archive from a completed conversion."""
-        job = store.get(job_id)
-        if job is None:
-            raise HTTPException(404, "Job not found")
+    async def get_result_file(
+        job_id: str, file_name: str, download: bool = False
+    ) -> Response:
+        """Serve one result file, with HTTP ranges, as soon as it is ready."""
+        job = require_job(job_id)
         if Path(file_name).name != file_name:
             raise HTTPException(400, "Invalid result filename")
-        with job.lock:
-            if job.status != "completed":
-                raise HTTPException(409, "Job not completed")
-            result = next(
-                (path for path in job.result_paths if path.name == file_name),
-                None,
-            )
-            if result is None or not result.is_file():
-                raise HTTPException(404, "Job result not found")
-            return FileResponse(
-                result,
-                media_type="application/zip",
-                filename=result.name,
-            )
+        try:
+            path = processors[job.processor].processor.resolve_file(job, file_name)
+        except JobRejected as rejection:
+            raise _rejection(rejection) from rejection
+        if path is None or not path.is_file():
+            raise HTTPException(404, "Job result not found")
+        return _result_response(path, download)
 
     @app.delete("/v1/jobs/{job_id}", status_code=204)
-    async def cancel_job(job_id: str) -> None:
-        """Mark queued or active work as cancelled for the processor to observe."""
-        job = store.get(job_id)
-
-        if job is None:
-            raise HTTPException(404, "Job not found")
-
+    async def delete_job(job_id: str) -> None:
+        """Cancel an active job; remove a finished one (and its files)."""
+        job = require_job(job_id)
+        processor = processors[job.processor].processor
         with job.lock:
-            if job.status in {"pending", "processing"}:
+            was_active = job.status in ACTIVE_STATUSES
+            if was_active:
                 job.cancelled = True
-                job.status = "failed"
+                job.status = "cancelled"
                 job.message = "Cancelled"
-                job.error = "Job cancelled by client"
+        if was_active:
+            await processor.cancel(job)
+        if not was_active or processor.ephemeral:
+            await processor.purge(job)
+            store.remove(job_id)
 
     return app

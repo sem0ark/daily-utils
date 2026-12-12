@@ -38,6 +38,7 @@ The available processor names are registered in `backend/processors.py`:
 
 - `ocr` — extracts markdown from PDFs, images, and ZIP archives of images.
 - `pdf-to-png-archive` — converts PDF pages into a ZIP archive of PNG files.
+- `encode-pdf` — encrypts a PDF into a password-protected `.pdf.enc` container.
 
 From the repository root, use the Makefile. The default starts both
 processors and installs MLX only for that configuration:
@@ -115,3 +116,18 @@ directory.
 - `converters/` contains processors that work without MLX.
 - `jobs.py` stores in-memory job state and progress.
 - `config.py` reads environment-based configuration.
+
+## Audioreader
+
+The audioreader is two job processors of the shared `/v1/jobs` protocol: `audioreader` (PDF or `.pdf.enc` ingest into a manifest) and `audioreader-tts` (a reading session that renders paragraphs around the reader's position). Enable them by name:
+
+```bash
+make api-dev                                   # all processors
+make api-dev API_PROCESSORS="audioreader audioreader-tts" TTS_PROVIDER=fake INGEST_MODE=native   # no models needed
+make preflight                                 # config and dependency check (LIVE=1 also calls the LLM)
+make smoke                                     # end-to-end check with the fake TTS provider
+```
+
+- Protocol and processor details: `docs/audioreader/contracts.md` section 2. `GET /health` reports `details` per processor.
+- Ingestion runs in its own worker subprocess (`python -m backend.audioreader.ingest.worker`), so the MLX OCR model stays out of the API process.
+- Settings: `backend/audioreader/settings.py` (`INGEST_MODE`, `TTS_PROVIDER`, `PDFAR_*`), LLM settings from `.env` (see `.env.example`).
