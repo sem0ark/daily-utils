@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { DocumentDuplicateIcon, CheckIcon } from "@heroicons/react/24/solid";
 import clsx from "clsx";
+import { buttonClass, type ButtonVariant } from "./buttonStyles";
+
+export function Button({
+  variant = "default",
+  className,
+  type = "button",
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
+  return <button {...props} type={type} className={clsx(buttonClass(variant), className)} />;
+}
 
 const defaultClassName =
   "w-fit cursor-pointer rounded-lg border-2 border-neutral-200 bg-neutral-100 p-1 font-bold text-blue-500 transition-all hover:gap-4 hover:border-neutral-500 hover:text-blue-600";

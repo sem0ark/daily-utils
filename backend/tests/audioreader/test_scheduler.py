@@ -12,6 +12,7 @@ from backend.audioreader.tts.scheduler import (
     UnknownRequestError,
     priority_order,
 )
+from backend.resource_guard import COMPUTE_LOCK
 
 
 class _RecordingProvider(FakeProvider):
@@ -60,6 +61,22 @@ async def _wait_for_state(
     async with asyncio.timeout(5):
         while request.state() != wanted:
             await asyncio.sleep(0.005)
+
+
+async def test_tts_waits_for_shared_compute_lock(
+    tmp_path: Path, provider: _RecordingProvider
+):
+    scheduler = TtsScheduler(
+        provider, "fake", AudioCache(tmp_path / "cache", 3600, 10**9)
+    )
+    await COMPUTE_LOCK.acquire()
+    scheduler.start()
+    request = _create_request(scheduler, lookahead=1)
+    await asyncio.sleep(0.02)
+    assert provider.rendered == []
+    COMPUTE_LOCK.release()
+    await _wait_for_state(scheduler, request, TtsState.READY)
+    await scheduler.stop()
 
 
 @pytest.fixture

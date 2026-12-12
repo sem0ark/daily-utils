@@ -23,7 +23,7 @@ describe("useDocuments", () => {
   it("loads once and does not poll when nothing is active", async () => {
     vi.useFakeTimers();
     list.mockResolvedValue([doc("completed")]);
-    const { result } = renderHook(() => useDocuments());
+    const { result } = renderHook(() => useDocuments(true, { autoContinue: true }));
     await act(async () => {});
     expect(result.current.loading).toBe(false);
     expect(result.current.documents).toHaveLength(1);
@@ -89,7 +89,7 @@ describe("useDocuments", () => {
     await expect(act(() => result.current.upload(new File(["x"], "y.pdf")))).rejects.toThrow("too big");
   });
 
-  it("auto-continue: queues the next 20 pages, one request at a time, up to two waiting jobs", async () => {
+  it("does not auto-continue an incomplete document", async () => {
     list.mockResolvedValue([job("processing", "a", [0, 20])]);
     const queued = job("pending", "b", [20, 40]);
     const create = vi.spyOn(localApi, "createJob").mockImplementation(async () => {
@@ -97,27 +97,26 @@ describe("useDocuments", () => {
       return queued;
     });
     const { result } = renderHook(() => useDocuments());
-    await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
-    expect(create).toHaveBeenCalledWith("audioreader", { document_id: "d", pages: [20, 40] });
-    await waitFor(() => expect(result.current.documents[0].active).toHaveLength(2));
-    await act(async () => {});
-    expect(create).toHaveBeenCalledTimes(1); // two active: no more room
+    await waitFor(() => expect(result.current.documents[0].status).toBe("converting"));
+    expect(create).not.toHaveBeenCalled();
   });
 
-  it("auto-continue reads the pages under the reader first", async () => {
+  it("does not queue pages just because the reader has a focus page", async () => {
     list.mockResolvedValue([job("completed", "a", [0, 20])]);
     const create = vi.spyOn(localApi, "createJob").mockResolvedValue(job("pending", "b", [60, 80]));
     renderHook(() => useDocuments(true, { focus: { documentId: "d", page: 65 } }));
-    await waitFor(() => expect(create).toHaveBeenCalledWith("audioreader", { document_id: "d", pages: [60, 80] }));
+    await act(async () => {});
+    expect(create).not.toHaveBeenCalled();
   });
 
-  it("a reader jump replaces the queued job but not the running one", async () => {
+  it("does not replace queued jobs on a reader jump", async () => {
     list.mockResolvedValue([job("processing", "a", [0, 20]), job("pending", "b", [20, 40])]);
     const del = vi.spyOn(localApi, "deleteJob").mockResolvedValue(undefined);
     const create = vi.spyOn(localApi, "createJob").mockResolvedValue(job("pending", "c", [60, 80]));
     renderHook(() => useDocuments(true, { focus: { documentId: "d", page: 65 } }));
-    await waitFor(() => expect(create).toHaveBeenCalledWith("audioreader", { document_id: "d", pages: [60, 80] }));
-    expect(del.mock.calls.map((c) => c[0])).toEqual(["b", "b"]); // cancel, then remove
+    await act(async () => {});
+    expect(create).not.toHaveBeenCalled();
+    expect(del).not.toHaveBeenCalled();
   });
 
   it("does not continue a stopped, failed, encrypted-without-password or finished document", async () => {
@@ -139,13 +138,23 @@ describe("useDocuments", () => {
     expect(create).not.toHaveBeenCalled();
   });
 
-  it("continues an encrypted document once its password is known, and sends it", async () => {
+  it("does not continue an incomplete document after a reload", async () => {
+    list.mockResolvedValue([job("completed", "a", [0, 20], { page_count: 40 })]);
+    const create = vi.spyOn(localApi, "createJob").mockResolvedValue(job("pending", "b", [20, 40]));
+    const { result } = renderHook(() => useDocuments());
+    await waitFor(() => expect(result.current.documents).toHaveLength(1));
+    expect(create).not.toHaveBeenCalled();
+
+    act(() => result.current.resume("d"));
+    await waitFor(() => expect(create).toHaveBeenCalledWith("audioreader", { document_id: "d", pages: [20, 40] }));
+  });
+
+  it("does not continue an encrypted document without an explicit action", async () => {
     list.mockResolvedValue([job("completed", "a", [0, 20], { encrypted: true })]);
     const create = vi.spyOn(localApi, "createJob").mockResolvedValue(job("pending", "b", [20, 40]));
     renderHook(() => useDocuments(true, { focus: { documentId: "d", page: 0 }, password: "pw" }));
-    await waitFor(() =>
-      expect(create).toHaveBeenCalledWith("audioreader", { document_id: "d", pages: [20, 40], password: "pw" }),
-    );
+    await act(async () => {});
+    expect(create).not.toHaveBeenCalled();
   });
 
   it("stop pauses the document and cancels what is active", async () => {

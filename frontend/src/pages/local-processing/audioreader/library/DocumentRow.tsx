@@ -11,7 +11,8 @@ import {
 } from "@heroicons/react/24/outline";
 import { currentJob, type DocumentGroup } from "../api/documentGroups";
 import { readerPath } from "../paths";
-import { buttonClass, dangerButtonClass, errorPanelClass, primaryButtonClass } from "../ui";
+import { Button } from "../../../../common/components/buttons";
+import { buttonClass } from "../../../../common/components/buttonStyles";
 import { convertedPercent, percent, stageLabel } from "./status";
 
 export interface DocumentRowProps {
@@ -65,7 +66,10 @@ function Progress({ group }: { group: DocumentGroup }) {
 function Body({ group, paused }: { group: DocumentGroup; paused: boolean }) {
   const failure = group.failed[0];
   const failurePanel = failure && (
-    <div role="alert" className={`flex items-start gap-2 ${errorPanelClass}`}>
+    <div
+      role="alert"
+      className="flex items-start gap-2 rounded-lg border-2 border-red-500 bg-red-50 p-2 text-sm text-red-800"
+    >
       <ExclamationTriangleIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
       <span className="min-w-0 break-words">Analysis failed: {failure.error ?? "unknown error"}</span>
     </div>
@@ -130,51 +134,32 @@ export function DocumentRow({
 
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         {canRead && (
-          <Link href={readerPath(group.id)} className={primaryButtonClass}>
+          <Link href={readerPath(group.id)} className={buttonClass("primary")}>
             Read
           </Link>
         )}
         {group.status === "converting" && (
-          <button
-            type="button"
-            className={buttonClass}
-            onClick={() => onStop(group.id)}
-            disabled={disabled}
-            aria-label={`Stop converting ${title}`}
-          >
+          <Button onClick={() => onStop(group.id)} disabled={disabled} aria-label={`Stop converting ${title}`}>
             <StopIcon className="size-4" aria-hidden />
             Stop
-          </button>
+          </Button>
         )}
-        {unfinished && paused && (
-          <button
-            type="button"
-            className={buttonClass}
-            onClick={() => onResume(group.id)}
-            disabled={disabled}
-            aria-label={`Convert the rest of ${title}`}
-          >
+        {unfinished && (
+          <Button onClick={() => onResume(group.id)} disabled={disabled} aria-label={`Convert the rest of ${title}`}>
             <PlayIcon className="size-4" aria-hidden />
             Convert the rest
-          </button>
+          </Button>
         )}
         {group.failed.length > 0 && (
-          <button
-            type="button"
-            className={buttonClass}
-            onClick={() => onRetry(group)}
-            disabled={disabled}
-            aria-label={`Retry ${title}`}
-          >
+          <Button onClick={() => onRetry(group)} disabled={disabled} aria-label={`Retry ${title}`}>
             <ArrowPathIcon className="size-4" aria-hidden />
             Retry
-          </button>
+          </Button>
         )}
         {confirming ? (
           <>
-            <button
-              type="button"
-              className={dangerButtonClass}
+            <Button
+              variant="danger"
               onClick={() => {
                 setConfirming(false);
                 onDelete(group.id);
@@ -183,21 +168,13 @@ export function DocumentRow({
               aria-label={`Confirm delete ${title}`}
             >
               Delete permanently
-            </button>
-            <button type="button" className={buttonClass} onClick={() => setConfirming(false)}>
-              Keep
-            </button>
+            </Button>
+            <Button onClick={() => setConfirming(false)}>Keep</Button>
           </>
         ) : (
-          <button
-            type="button"
-            className={buttonClass}
-            onClick={() => setConfirming(true)}
-            disabled={disabled}
-            aria-label={`Delete ${title}`}
-          >
+          <Button onClick={() => setConfirming(true)} disabled={disabled} aria-label={`Delete ${title}`}>
             <TrashIcon className="size-4" aria-hidden />
-          </button>
+          </Button>
         )}
       </div>
     </li>

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "wouter";
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { Button } from "../../../../common/components/buttons";
 import { AUDIOREADER_TTS_PROCESSOR, type ManifestPart } from "../contracts";
 import { useDocuments } from "../api/useDocuments";
 import { currentJob, type DocumentGroup } from "../api/documentGroups";
-import { forgetPassword, isPaused, passwordFor, rememberPassword } from "../api/sessionState";
+import { forgetPassword, passwordFor, rememberPassword } from "../api/sessionState";
 import { mergeParts } from "../core/manifestMerge";
-import { buttonClass } from "../ui";
 import { useLocalServerDiscovery } from "../../local-server/localServerContext";
 import { AUDIOREADER_PATH } from "../paths";
 import { readerApi, type ReaderApi } from "./api";
@@ -104,21 +104,11 @@ function ConversionStatus({
       </span>
       {group.status === "converting" && (
         <>
-          <button type="button" className={buttonClass} onClick={onStop}>
-            Stop converting
-          </button>
+          <Button onClick={onStop}>Stop converting</Button>
         </>
       )}
-      {group.status !== "converting" && group.failed.length > 0 && (
-        <button type="button" className={buttonClass} onClick={onRetry}>
-          Retry conversion
-        </button>
-      )}
-      {group.status !== "converting" && !group.failed.length && isPaused(group.id) && (
-        <button type="button" className={buttonClass} onClick={onResume}>
-          Convert the rest
-        </button>
-      )}
+      {group.status !== "converting" && group.failed.length > 0 && <Button onClick={onRetry}>Retry conversion</Button>}
+      {group.status !== "converting" && !group.failed.length && <Button onClick={onResume}>Convert the rest</Button>}
     </span>
   );
 }
@@ -132,7 +122,8 @@ export function Reader(props: ReaderProps) {
   const pdfLoader = props.loadPdfFn ?? loadPdf;
   const { processors, details } = useLocalServerDiscovery();
   const ttsDetails = details[AUDIOREADER_TTS_PROCESSOR];
-  const ttsFeature = processors.includes(AUDIOREADER_TTS_PROCESSOR) && !!ttsDetails?.available;
+  const ttsFeature =
+    processors.includes(AUDIOREADER_TTS_PROCESSOR) && !!ttsDetails?.available && (ttsDetails.voices?.length ?? 0) > 0;
   const voices = ttsDetails?.voices ?? [];
   const firstVoice = voices[0]?.id;
 

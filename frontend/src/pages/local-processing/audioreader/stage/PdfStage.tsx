@@ -34,9 +34,23 @@ interface Props {
 
 export function PdfStage({ manifest, pdf, store, runner, converting = false }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
+  const positionedForDocument = useRef<string | null>(null);
   const [size, setSize] = useState({ w: 800, h: 600 });
   const zoom = useStoreSelector(store, (s) => s.viewport.zoom);
   const fit = useStoreSelector(store, (s) => s.viewport.fit);
+  const currentPage = useStoreSelector(store, (s) => s.viewport.currentPage);
+
+  useEffect(() => {
+    const documentId = manifest.document_id;
+    if (positionedForDocument.current === documentId) return;
+    const el = scroller.current;
+    const page = el?.querySelector<HTMLElement>(`[data-page="${Math.max(1, currentPage) - 1}"]`);
+    if (!el || !page) return;
+    positionedForDocument.current = documentId;
+    const top = Math.max(0, page.offsetTop - PAD);
+    if (typeof el.scrollTo === "function") el.scrollTo({ top, behavior: "auto" });
+    else el.scrollTop = top;
+  }, [manifest.document_id, currentPage, manifest.pages.length]);
 
   useEffect(() => {
     const el = scroller.current;

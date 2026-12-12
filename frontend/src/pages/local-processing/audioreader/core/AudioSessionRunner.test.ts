@@ -57,7 +57,7 @@ describe("AudioSessionRunner", () => {
     expect(t.client.created[0]).toMatchObject({
       document_id: "d1",
       start_element_id: "el_001",
-      voice: "default",
+      voice: "",
       speed: 1,
     });
     expect(t.client.created[0].elements.map((e) => e.id)).toEqual(["el_001", "el_002", "el_003"]);
@@ -231,7 +231,7 @@ describe("AudioSessionRunner", () => {
     await t.settle();
     t.runner.setVoice("af_heart");
     await t.settle();
-    expect(t.client.created.map((c) => c.voice)).toEqual(["default", "af_heart"]);
+    expect(t.client.created.map((c) => c.voice)).toEqual(["", "af_heart"]);
   });
 
   it("changing speed while idle only stores the preference", async () => {
