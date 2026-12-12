@@ -1,0 +1,15 @@
+{
+  "processor": "audioreader-tts",
+  "params": {
+    "document_id": "doc_0123456789ab",
+    "voice": "fake_a",
+    "speed": 1.25,
+    "start_element_id": "p0001_e014",
+    "lookahead": 4,
+    "elements": [
+      { "id": "p0001_e001", "type": "header", "spoken_text": "Wave functions" },
+      { "id": "p0001_e014", "type": "text", "spoken_text": "Consider the wave function:" },
+      { "id": "p0001_e015", "type": "formula", "spoken_text": "psi of x equals A e to the i k x" }
+    ]
+  }
+}

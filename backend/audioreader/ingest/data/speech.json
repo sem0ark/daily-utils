@@ -1,0 +1,382 @@
+{
+ "currencies": {
+  "$": [
+   "dollar",
+   "dollars",
+   "cent",
+   "cents"
+  ],
+  "€": [
+   "euro",
+   "euros",
+   "cent",
+   "cents"
+  ],
+  "£": [
+   "pound",
+   "pounds",
+   "penny",
+   "pence"
+  ],
+  "¥": [
+   "yen",
+   "yen",
+   null,
+   null
+  ]
+ },
+ "units": {
+  "KB": [
+   "kilobyte",
+   "kilobytes"
+  ],
+  "kB": [
+   "kilobyte",
+   "kilobytes"
+  ],
+  "MB": [
+   "megabyte",
+   "megabytes"
+  ],
+  "GB": [
+   "gigabyte",
+   "gigabytes"
+  ],
+  "TB": [
+   "terabyte",
+   "terabytes"
+  ],
+  "PB": [
+   "petabyte",
+   "petabytes"
+  ],
+  "Kb": [
+   "kilobit",
+   "kilobits"
+  ],
+  "Mb": [
+   "megabit",
+   "megabits"
+  ],
+  "Gb": [
+   "gigabit",
+   "gigabits"
+  ],
+  "KiB": [
+   "kibibyte",
+   "kibibytes"
+  ],
+  "MiB": [
+   "mebibyte",
+   "mebibytes"
+  ],
+  "GiB": [
+   "gibibyte",
+   "gibibytes"
+  ],
+  "kbps": [
+   "kilobit per second",
+   "kilobits per second"
+  ],
+  "Mbps": [
+   "megabit per second",
+   "megabits per second"
+  ],
+  "Gbps": [
+   "gigabit per second",
+   "gigabits per second"
+  ],
+  "ms": [
+   "millisecond",
+   "milliseconds"
+  ],
+  "µs": [
+   "microsecond",
+   "microseconds"
+  ],
+  "ns": [
+   "nanosecond",
+   "nanoseconds"
+  ],
+  "s": [
+   "second",
+   "seconds"
+  ],
+  "sec": [
+   "second",
+   "seconds"
+  ],
+  "secs": [
+   "second",
+   "seconds"
+  ],
+  "min": [
+   "minute",
+   "minutes"
+  ],
+  "mins": [
+   "minute",
+   "minutes"
+  ],
+  "h": [
+   "hour",
+   "hours"
+  ],
+  "hr": [
+   "hour",
+   "hours"
+  ],
+  "hrs": [
+   "hour",
+   "hours"
+  ],
+  "kg": [
+   "kilogram",
+   "kilograms"
+  ],
+  "mg": [
+   "milligram",
+   "milligrams"
+  ],
+  "km": [
+   "kilometer",
+   "kilometers"
+  ],
+  "cm": [
+   "centimeter",
+   "centimeters"
+  ],
+  "mm": [
+   "millimeter",
+   "millimeters"
+  ],
+  "mi": [
+   "mile",
+   "miles"
+  ],
+  "ft": [
+   "foot",
+   "feet"
+  ],
+  "lb": [
+   "pound",
+   "pounds"
+  ],
+  "lbs": [
+   "pound",
+   "pounds"
+  ],
+  "oz": [
+   "ounce",
+   "ounces"
+  ],
+  "mph": [
+   "mile per hour",
+   "miles per hour"
+  ],
+  "km/h": [
+   "kilometer per hour",
+   "kilometers per hour"
+  ],
+  "Hz": [
+   "hertz",
+   "hertz"
+  ],
+  "kHz": [
+   "kilohertz",
+   "kilohertz"
+  ],
+  "MHz": [
+   "megahertz",
+   "megahertz"
+  ],
+  "GHz": [
+   "gigahertz",
+   "gigahertz"
+  ],
+  "kW": [
+   "kilowatt",
+   "kilowatts"
+  ],
+  "MW": [
+   "megawatt",
+   "megawatts"
+  ],
+  "px": [
+   "pixel",
+   "pixels"
+  ],
+  "fps": [
+   "frame per second",
+   "frames per second"
+  ],
+  "rpm": [
+   "revolution per minute",
+   "revolutions per minute"
+  ],
+  "°C": [
+   "degree Celsius",
+   "degrees Celsius"
+  ],
+  "°F": [
+   "degree Fahrenheit",
+   "degrees Fahrenheit"
+  ],
+  "°": [
+   "degree",
+   "degrees"
+  ]
+ },
+ "attached_only_units": [
+  "h",
+  "s",
+  "°",
+  "°C",
+  "°F"
+ ],
+ "standalone_symbols": {
+  "&": "and",
+  "+": "plus",
+  "=": "equals",
+  "<": "less than",
+  ">": "greater than",
+  "%": "percent",
+  "/": "slash",
+  "@": "at",
+  "->": "to",
+  "=>": "implies",
+  ">=": "greater than or equal to",
+  "<=": "less than or equal to",
+  "!=": "not equal to"
+ },
+ "inline_symbols": {
+  "×": "times",
+  "÷": "divided by",
+  "±": "plus or minus",
+  "≈": "approximately",
+  "≥": "greater than or equal to",
+  "≤": "less than or equal to",
+  "≠": "not equal to",
+  "→": "to",
+  "←": "is set to",
+  "↔": "to and from",
+  "⇒": "implies",
+  "©": "copyright",
+  "§": "section",
+  "¶": "paragraph",
+  "✓": "check mark",
+  "✔": "check mark",
+  "✗": "cross mark",
+  "✘": "cross mark",
+  "∞": "infinity",
+  "√": "square root of",
+  "∈": "in",
+  "∉": "not in",
+  "∀": "for all",
+  "∃": "there exists",
+  "∪": "union",
+  "∩": "intersection",
+  "⊂": "subset of",
+  "⊆": "subset of or equal to",
+  "⋅": "times",
+  "∑": "sum of",
+  "∏": "product of",
+  "∫": "integral of",
+  "∂": "partial"
+ },
+ "micro_unit_names": {
+  "m": "meters",
+  "g": "grams",
+  "s": "seconds",
+  "L": "liters",
+  "l": "liters",
+  "A": "amperes",
+  "F": "farads",
+  "V": "volts",
+  "W": "watts"
+ },
+ "degree_scale_names": {
+  "C": "degrees Celsius",
+  "F": "degrees Fahrenheit",
+  "K": "kelvin"
+ },
+ "code_symbols": {
+  "/": " slash ",
+  ".": " dot ",
+  "_": " ",
+  "~": " tilde ",
+  "*": " star ",
+  "@": " at ",
+  "=": " equals ",
+  ":": " colon ",
+  "#": " hash ",
+  "|": " bar ",
+  "&": " and ",
+  "+": " plus ",
+  "{": " ",
+  "}": " ",
+  "[": " ",
+  "]": " ",
+  "(": " ",
+  ")": " ",
+  "\"": " ",
+  "'": "",
+  "`": "",
+  "<": " ",
+  ">": " ",
+  ",": " ",
+  ";": " ",
+  "?": " question mark ",
+  "%": " percent "
+ },
+ "file_extensions": [
+  "cpp",
+  "css",
+  "csv",
+  "docx",
+  "env",
+  "gif",
+  "go",
+  "html",
+  "ini",
+  "ipynb",
+  "java",
+  "jpeg",
+  "jpg",
+  "js",
+  "json",
+  "jsx",
+  "lock",
+  "log",
+  "md",
+  "pdf",
+  "png",
+  "py",
+  "rs",
+  "sh",
+  "sql",
+  "svg",
+  "toml",
+  "ts",
+  "tsx",
+  "txt",
+  "xlsx",
+  "xml",
+  "yaml",
+  "yml"
+ ],
+ "domain_suffixes": [
+  "ai",
+  "app",
+  "co",
+  "com",
+  "de",
+  "dev",
+  "edu",
+  "gov",
+  "io",
+  "net",
+  "org",
+  "uk"
+ ]
+}

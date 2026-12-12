@@ -1,0 +1,665 @@
+[
+ {
+  "id": "demo-paper-eps",
+  "source": "demo-paper",
+  "category": "greek",
+  "tags": [
+   "inline"
+  ],
+  "input": "\\varepsilon",
+  "expected": "epsilon",
+  "previous_paragraphs": [
+   "1.1 Related work",
+   "This study is related to the variants of MCLP with two or more objectives considered. The first bi-objective MCLP was proposed by Church et al. [12], which maximizes the total demand of covered users while minimizing the total weighted distance between uncovered users and the nearest facility. Badri et al. [4] use a multi-objective MCLP to model the fire station deployment problem. The objectives consider travel times and travel distances from fire stations to demand sites, technical requirements, deployment costs, and political factors."
+  ]
+ },
+ {
+  "id": "demo-paper-affil-sup",
+  "source": "demo-paper",
+  "category": "subscript_superscript",
+  "tags": [
+   "inline",
+   "ocr"
+  ],
+  "input": "^{1}",
+  "expected": "superscript one",
+  "previous_paragraphs": [
+   "Multi-objective evolutionary algorithms for solving a variant of bi-objective maximal covering location problem"
+  ]
+ },
+ {
+  "id": "demo-paper-i-in-I",
+  "source": "demo-paper",
+  "category": "set_notation",
+  "tags": [
+   "inline"
+  ],
+  "input": "i \\in I",
+  "expected": "i in I",
+  "previous_paragraphs": [
+   "matical formulation. Section 3 explains the modifications of the three MOEAs adapted to the considered problem. Section 4 presents the computational results and the performance analysis of the MOEAs. Finally, in Section 5, we provide the summary of the contributions presented in this study and outline some future work directions.",
+   "2 Problem description and mathematical model"
+  ]
+ },
+ {
+  "id": "demo-paper-d-geq",
+  "source": "demo-paper",
+  "category": "inequality",
+  "tags": [
+   "inline"
+  ],
+  "input": "d_{ij} \\geq 0",
+  "expected": "d sub i j is greater than or equal to zero",
+  "previous_paragraphs": [
+   "matical formulation. Section 3 explains the modifications of the three MOEAs adapted to the considered problem. Section 4 presents the computational results and the performance analysis of the MOEAs. Finally, in Section 5, we provide the summary of the contributions presented in this study and outline some future work directions.",
+   "2 Problem description and mathematical model"
+  ]
+ },
+ {
+  "id": "demo-paper-J-of-i",
+  "source": "demo-paper",
+  "category": "set_notation",
+  "tags": [
+   "inline"
+  ],
+  "input": "J(i) = \\{j \\in J | d_{ij} \\leq R\\}",
+  "expected": "J of i equals the set of j in J such that d sub i j is less than or equal to R",
+  "previous_paragraphs": [
+   "matical formulation. Section 3 explains the modifications of the three MOEAs adapted to the considered problem. Section 4 presents the computational results and the performance analysis of the MOEAs. Finally, in Section 5, we provide the summary of the contributions presented in this study and outline some future work directions.",
+   "2 Problem description and mathematical model"
+  ]
+ },
+ {
+  "id": "demo-paper-K-set",
+  "source": "demo-paper",
+  "category": "set_notation",
+  "tags": [
+   "inline"
+  ],
+  "input": "K = \\{1, \\ldots, |K|\\}",
+   "expected": "K equals the set one, dot dot dot, the size of K",
+  "previous_paragraphs": [
+   "2 Problem description and mathematical model",
+   "Let I be the set of cities and J the set of potential locations for emergency services (units). The distance between a city \\( i \\in I \\) and a potential location of an emergency unit \\( j \\in J \\) is given by \\( d_{ij} \\geq 0 \\) . The constant R > 0 represents the covering radius, i.e., the maximal distance between locations \\( j \\in J \\) and \\( i \\in I \\) , such that emergency unit located at \\( j \\in J \\) can react to an incident occurred in the city \\( i \\in I \\) . The set of all emergency units that can reach the city i in a timely manner is denoted as \\( J(i) = \\{j \\in J | d_{ij} \\leq R\\} \\) ."
+  ]
+ },
+ {
+  "id": "demo-paper-f-gt",
+  "source": "demo-paper",
+  "category": "inequality",
+  "tags": [
+   "inline"
+  ],
+  "input": "f_{lj} > 0",
+  "expected": "f sub l j is greater than zero",
+  "previous_paragraphs": [
+   "Let I be the set of cities and J the set of potential locations for emergency services (units). The distance between a city \\( i \\in I \\) and a potential location of an emergency unit \\( j \\in J \\) is given by \\( d_{ij} \\geq 0 \\) . The constant R > 0 represents the covering radius, i.e., the maximal distance between locations \\( j \\in J \\) and \\( i \\in I \\) , such that emergency unit located at \\( j \\in J \\) can react to an incident occurred in the city \\( i \\in I \\) . The set of all emergency units that can reach the city i in a timely manner is denoted as \\( J(i) = \\{j \\in J | d_{ij} \\leq R\\} \\) .",
+   "The set of incidents is denoted by K, where \\( K = \\{1, \\ldots, |K|\\} \\) . For each city \\( i \\in I \\) , the number of incidents of type \\( k \\in K \\) is known and given by \\( a_{ki} \\geq 0 \\) . These values are obtained from the statistical data for the considered planning horizon (week, month, year). In general, the parameters \\( a_{ki} \\geq 0 \\) represent the average number of incidents of type \\( k \\in K \\) in a city \\( i \\in I \\) over the specified planning period, but they can be derived in some other way that is more appropriate for the given network."
+  ]
+ },
+ {
+  "id": "demo-paper-size-leq",
+  "source": "demo-paper",
+  "category": "inequality",
+  "tags": [
+   "inline"
+  ],
+  "input": "|L| \\leq |K|",
+  "expected": "the size of L is less than or equal to the size of K",
+  "previous_paragraphs": [
+   "Let I be the set of cities and J the set of potential locations for emergency services (units). The distance between a city \\( i \\in I \\) and a potential location of an emergency unit \\( j \\in J \\) is given by \\( d_{ij} \\geq 0 \\) . The constant R > 0 represents the covering radius, i.e., the maximal distance between locations \\( j \\in J \\) and \\( i \\in I \\) , such that emergency unit located at \\( j \\in J \\) can react to an incident occurred in the city \\( i \\in I \\) . The set of all emergency units that can reach the city i in a timely manner is denoted as \\( J(i) = \\{j \\in J | d_{ij} \\leq R\\} \\) .",
+   "The set of incidents is denoted by K, where \\( K = \\{1, \\ldots, |K|\\} \\) . For each city \\( i \\in I \\) , the number of incidents of type \\( k \\in K \\) is known and given by \\( a_{ki} \\geq 0 \\) . These values are obtained from the statistical data for the considered planning horizon (week, month, year). In general, the parameters \\( a_{ki} \\geq 0 \\) represent the average number of incidents of type \\( k \\in K \\) in a city \\( i \\in I \\) over the specified planning period, but they can be derived in some other way that is more appropriate for the given network."
+  ]
+ },
+ {
+  "id": "demo-paper-chain",
+  "source": "demo-paper",
+  "category": "inequality",
+  "tags": [
+   "inline",
+   "long"
+  ],
+  "input": "1 \\leq k_{1} < k_{2} < \\cdots < k_{|L|} = |K|",
+   "expected": "one is less than or equal to k sub one is less than k sub two is less than dot dot dot is less than k sub the size of L equals the size of K",
+  "previous_paragraphs": [
+   "Let I be the set of cities and J the set of potential locations for emergency services (units). The distance between a city \\( i \\in I \\) and a potential location of an emergency unit \\( j \\in J \\) is given by \\( d_{ij} \\geq 0 \\) . The constant R > 0 represents the covering radius, i.e., the maximal distance between locations \\( j \\in J \\) and \\( i \\in I \\) , such that emergency unit located at \\( j \\in J \\) can react to an incident occurred in the city \\( i \\in I \\) . The set of all emergency units that can reach the city i in a timely manner is denoted as \\( J(i) = \\{j \\in J | d_{ij} \\leq R\\} \\) .",
+   "The set of incidents is denoted by K, where \\( K = \\{1, \\ldots, |K|\\} \\) . For each city \\( i \\in I \\) , the number of incidents of type \\( k \\in K \\) is known and given by \\( a_{ki} \\geq 0 \\) . These values are obtained from the statistical data for the considered planning horizon (week, month, year). In general, the parameters \\( a_{ki} \\geq 0 \\) represent the average number of incidents of type \\( k \\in K \\) in a city \\( i \\in I \\) over the specified planning period, but they can be derived in some other way that is more appropriate for the given network."
+  ]
+ },
+ {
+  "id": "demo-paper-L-of-k",
+  "source": "demo-paper",
+  "category": "set_notation",
+  "tags": [
+   "inline"
+  ],
+  "input": "L(k) = \\{l \\in L | k \\leq k_{l}\\}",
+  "expected": "L of k equals the set of l in L such that k is less than or equal to k sub l",
+  "previous_paragraphs": [
+   "Let I be the set of cities and J the set of potential locations for emergency services (units). The distance between a city \\( i \\in I \\) and a potential location of an emergency unit \\( j \\in J \\) is given by \\( d_{ij} \\geq 0 \\) . The constant R > 0 represents the covering radius, i.e., the maximal distance between locations \\( j \\in J \\) and \\( i \\in I \\) , such that emergency unit located at \\( j \\in J \\) can react to an incident occurred in the city \\( i \\in I \\) . The set of all emergency units that can reach the city i in a timely manner is denoted as \\( J(i) = \\{j \\in J | d_{ij} \\leq R\\} \\) .",
+   "The set of incidents is denoted by K, where \\( K = \\{1, \\ldots, |K|\\} \\) . For each city \\( i \\in I \\) , the number of incidents of type \\( k \\in K \\) is known and given by \\( a_{ki} \\geq 0 \\) . These values are obtained from the statistical data for the considered planning horizon (week, month, year). In general, the parameters \\( a_{ki} \\geq 0 \\) represent the average number of incidents of type \\( k \\in K \\) in a city \\( i \\in I \\) over the specified planning period, but they can be derived in some other way that is more appropriate for the given network."
+  ]
+ },
+ {
+  "id": "demo-paper-sizes-eq",
+  "source": "demo-paper",
+  "category": "set_notation",
+  "tags": [
+   "inline"
+  ],
+  "input": "|K|=|L|=1",
+  "expected": "the size of K equals the size of L equals one",
+  "previous_paragraphs": [
+   "y_{lj}\\in\\{0,1\\}\\quad\\forall l\\in L\\quad\\forall j\\in J. \\quad (8)",
+   "Objective function (3) maximizes the total number of covered incidents in the considered emergency system. Objective function (4) minimizes the sum of emergency unit costs. Constraint (5) ensures that emergency units of type l established at location j may cover the incidents of type k in city i only if the distance between i and j is not greater than R and \\( k_{l} \\geq k \\) holds. The number of available emergency units of type l is equal to \\( b_{l} \\) , which is indicated by constraints (6). Constraints (7) and (8) denote the binary nature of variables \\( x_{ki} \\) and \\( y_{lj} \\) ."
+  ]
+ },
+ {
+  "id": "demo-paper-size-times",
+  "source": "demo-paper",
+  "category": "set_notation",
+  "tags": [
+   "inline"
+  ],
+  "input": "|L| \\times |J|",
+  "expected": "the size of L times the size of J",
+  "previous_paragraphs": [
+   "– SMS-EMOA [5] employs a selection strategy based on hypervolume (S-metric). In each generation, the solution that contributes the least to the total hypervolume of the current front is discarded. This ensures that the population maintains a high-quality approximation of the Pareto front.",
+   "3.1 Solution representation and pre-computation"
+  ]
+ },
+ {
+  "id": "demo-paper-D-ij",
+  "source": "demo-paper",
+  "category": "subscript_superscript",
+  "tags": [
+   "inline"
+  ],
+  "input": "D_{ij} = 1",
+  "expected": "D sub i j equals one",
+  "previous_paragraphs": [
+   "3.1 Solution representation and pre-computation",
+   "Each candidate solution is represented as a binary matrix Y of size \\( |L| \\times |J| \\) . Each element \\( y_{lj} = 1 \\) if a unit of type \\( l \\in L \\) is deployed at location \\( j \\in J \\) , and 0 otherwise."
+  ]
+ },
+ {
+  "id": "demo-paper-i-j-ocr",
+  "source": "demo-paper",
+  "category": "subscript_superscript",
+  "tags": [
+   "inline",
+   "ocr"
+  ],
+  "input": "i_{j} = 0",
+  "expected": "i sub j equals zero",
+  "previous_paragraphs": [
+   "3.1 Solution representation and pre-computation",
+   "Each candidate solution is represented as a binary matrix Y of size \\( |L| \\times |J| \\) . Each element \\( y_{lj} = 1 \\) if a unit of type \\( l \\in L \\) is deployed at location \\( j \\in J \\) , and 0 otherwise."
+  ]
+ },
+ {
+  "id": "demo-paper-cov-assign",
+  "source": "demo-paper",
+  "category": "pseudocode",
+  "tags": [
+   "inline"
+  ],
+  "input": "cov[l][i] \\leftarrow 0",
+   "expected": "cov sub l i is set to zero",
+  "previous_paragraphs": [
+   "3.2 Evaluation of the objective functions",
+   "The evaluation process computes two objective functions for each candidate matrix Y. The steps of calculating objective functions 1 and 2 are described in Algorithms 1 and 2, respectively. Note that each objective was implemented using vectorized operations. Algorithms 1 and 2 show implementation-agnostic steps for their calculation."
+  ]
+ },
+ {
+  "id": "demo-paper-y-index",
+  "source": "demo-paper",
+  "category": "pseudocode",
+  "tags": [
+   "inline"
+  ],
+  "input": "y[l][j] = 1",
+  "expected": "y sub l j equals one",
+  "previous_paragraphs": [
+   "3.2 Evaluation of the objective functions",
+   "The evaluation process computes two objective functions for each candidate matrix Y. The steps of calculating objective functions 1 and 2 are described in Algorithms 1 and 2, respectively. Note that each objective was implemented using vectorized operations. Algorithms 1 and 2 show implementation-agnostic steps for their calculation."
+  ]
+ },
+ {
+  "id": "demo-paper-tot-update",
+  "source": "demo-paper",
+  "category": "pseudocode",
+  "tags": [
+   "inline"
+  ],
+  "input": "totCovInc \\leftarrow totCovInc + a[k][i] \\cdot incCov[k][i]",
+   "expected": "tot cov inc is set to tot cov inc plus a sub k i times inc cov sub k i",
+  "previous_paragraphs": [
+   "3.2 Evaluation of the objective functions",
+   "The evaluation process computes two objective functions for each candidate matrix Y. The steps of calculating objective functions 1 and 2 are described in Algorithms 1 and 2, respectively. Note that each objective was implemented using vectorized operations. Algorithms 1 and 2 show implementation-agnostic steps for their calculation."
+  ]
+ },
+ {
+  "id": "demo-paper-I-set",
+  "source": "demo-paper",
+  "category": "set_notation",
+  "tags": [
+   "inline"
+  ],
+  "input": "I \\in \\{200, 250, 300, 350\\}",
+  "expected": "I in the set of two hundred, two hundred fifty, three hundred, three hundred fifty",
+  "previous_paragraphs": [
+   "4 Experimental results",
+   "All experiments were run on a Debian GNU/Linux 12 workstation with an AMD Ryzen 7 7730U CPU and 16 GB of RAM. Algorithms were implemented in Python language using pymoo framework [6]."
+  ]
+ },
+ {
+  "id": "demo-paper-geq-frag",
+  "source": "demo-paper",
+  "category": "inequality",
+  "tags": [
+   "inline",
+   "fragment"
+  ],
+  "input": "\\geq 1.0",
+  "expected": "is greater than or equal to one point zero",
+  "previous_paragraphs": [
+   "4 Experimental results",
+   "All experiments were run on a Debian GNU/Linux 12 workstation with an AMD Ryzen 7 7730U CPU and 16 GB of RAM. Algorithms were implemented in Python language using pymoo framework [6]."
+  ]
+ },
+ {
+  "id": "demo-paper-eta",
+  "source": "demo-paper",
+  "category": "greek",
+  "tags": [
+   "inline"
+  ],
+  "input": "\\eta = 15",
+  "expected": "eta equals fifteen",
+  "previous_paragraphs": [
+   "– SMS-EMOA - population size of 450.",
+   "Other parameters were set to default values provided by pymoo:"
+  ]
+ },
+ {
+  "id": "demo-paper-p-eq",
+  "source": "demo-paper",
+  "category": "statistics",
+  "tags": [
+   "inline",
+   "trailing_punctuation"
+  ],
+  "input": "p = 0.9;",
+  "expected": "p equals zero point nine",
+  "previous_paragraphs": [
+   "– SMS-EMOA - population size of 450.",
+   "Other parameters were set to default values provided by pymoo:"
+  ]
+ },
+ {
+  "id": "demo-paper-b-sub",
+  "source": "demo-paper",
+  "category": "subscript_superscript",
+  "tags": [
+   "inline"
+  ],
+  "input": "b_{1} = 8",
+  "expected": "b sub one equals eight",
+  "previous_paragraphs": [
+   "4.1 Benchmark instances",
+   "For the purpose of experimental study, we have used real-life instances from the study [30], and the set of generated instances, created by the instructions given in the same study. For each of these data sets, it was necessary to generate the costs of emergency units of each type."
+  ]
+ },
+ {
+  "id": "demo-paper-I-size-eq",
+  "source": "demo-paper",
+  "category": "set_notation",
+  "tags": [
+   "inline"
+  ],
+  "input": "|I| = 145",
+  "expected": "the size of I equals one hundred forty-five",
+  "previous_paragraphs": [
+   "4.1 Benchmark instances",
+   "For the purpose of experimental study, we have used real-life instances from the study [30], and the set of generated instances, created by the instructions given in the same study. For each of these data sets, it was necessary to generate the costs of emergency units of each type."
+  ]
+ },
+ {
+  "id": "demo-paper-w-interval",
+  "source": "demo-paper",
+  "category": "set_notation",
+  "tags": [
+   "inline"
+  ],
+  "input": "w_{j} \\in [0.05, 1.0]",
+  "expected": "w sub j in the interval from zero point zero five to one point zero",
+  "previous_paragraphs": [
+   "For the purpose of experimental study, we have used real-life instances from the study [30], and the set of generated instances, created by the instructions given in the same study. For each of these data sets, it was necessary to generate the costs of emergency units of each type.",
+   "Real-life instances. Two real-life datasets based on data from emergency systems in Montenegro ( \\( |I| = 21 \\) , \\( |J| = 21 \\) , \\( |K| = 2 \\) , \\( b_{1} = 8 \\) , \\( b_{2} = 4 \\) ) and Serbia ( \\( |I| = 145 \\) , \\( |J| = 145 \\) , \\( |K| = 2 \\) , \\( b_{1} = 54 \\) , \\( b_{2} = 27 \\) ) from [30] were used. For detailed description of these instances, we refer to [30]."
+  ]
+ },
+ {
+  "id": "demo-paper-rand-cost",
+  "source": "demo-paper",
+  "category": "equation",
+  "tags": [
+   "inline",
+   "long"
+  ],
+  "input": "C_{j} = c_{min} + \\text{rand}(0, c_{max} - c_{min}) \\cdot w_{j}",
+  "expected": "C sub j equals c sub min plus rand of zero, c sub max minus c sub min, times w sub j",
+  "previous_paragraphs": [
+   "For the purpose of experimental study, we have used real-life instances from the study [30], and the set of generated instances, created by the instructions given in the same study. For each of these data sets, it was necessary to generate the costs of emergency units of each type.",
+   "Real-life instances. Two real-life datasets based on data from emergency systems in Montenegro ( \\( |I| = 21 \\) , \\( |J| = 21 \\) , \\( |K| = 2 \\) , \\( b_{1} = 8 \\) , \\( b_{2} = 4 \\) ) and Serbia ( \\( |I| = 145 \\) , \\( |J| = 145 \\) , \\( |K| = 2 \\) , \\( b_{1} = 54 \\) , \\( b_{2} = 27 \\) ) from [30] were used. For detailed description of these instances, we refer to [30]."
+  ]
+ },
+ {
+  "id": "demo-paper-interval-product",
+  "source": "demo-paper",
+  "category": "set_notation",
+  "tags": [
+   "inline"
+  ],
+  "input": "[0,300] \\times [0,300]",
+  "expected": "the interval from zero to three hundred times the interval from zero to three hundred",
+  "previous_paragraphs": [
+   "costs of higher-level units \\( l \\in L \\) increase by a factor of 1.8 per level.",
+   "Generated instances. Test instances with 200, 250, 300, and 350 cities were generated using the following seeded procedure:"
+  ]
+ },
+ {
+  "id": "demo-paper-pair-sizes",
+  "source": "demo-paper",
+  "category": "set_notation",
+  "tags": [
+   "inline"
+  ],
+  "input": "(|I|, |J|)",
+  "expected": "the pair the size of I and the size of J",
+  "previous_paragraphs": [
+   "4. The total number of units is limited to approximately 50% of \\( |J| \\) , and the limits \\( b_{l} \\) are randomly distributed among unit types.",
+   "5. All steps for generating instances are controlled by a mandatory seed, ensuring instances and generated costs are reproducible across runs."
+  ]
+ },
+ {
+  "id": "demo-paper-pair-set",
+  "source": "demo-paper",
+  "category": "set_notation",
+  "tags": [
+   "inline"
+  ],
+  "input": "\\{(200, 40), (250, 45), (300, 50), (350, 55)\\}",
+   "expected": "the set of pairs: two hundred, forty; two hundred fifty, forty-five; three hundred, fifty; three hundred fifty, fifty-five",
+  "previous_paragraphs": [
+   "4. The total number of units is limited to approximately 50% of \\( |J| \\) , and the limits \\( b_{l} \\) are randomly distributed among unit types.",
+   "5. All steps for generating instances are controlled by a mandatory seed, ensuring instances and generated costs are reproducible across runs."
+  ]
+ },
+ {
+  "id": "demo-paper-s-range",
+  "source": "demo-paper",
+  "category": "set_notation",
+  "tags": [
+   "inline"
+  ],
+  "input": "s \\in \\{0, \\ldots, 95\\}",
+   "expected": "s in the set zero, dot dot dot, ninety-five",
+  "previous_paragraphs": [
+   "4. The total number of units is limited to approximately 50% of \\( |J| \\) , and the limits \\( b_{l} \\) are randomly distributed among unit types.",
+   "5. All steps for generating instances are controlled by a mandatory seed, ensuring instances and generated costs are reproducible across runs."
+  ]
+ },
+ {
+  "id": "demo-paper-R-squared",
+  "source": "demo-paper",
+  "category": "subscript_superscript",
+  "tags": [
+   "inline"
+  ],
+  "input": "R^{2}",
+  "expected": "R squared",
+  "previous_paragraphs": [
+   "NSGA-II maintains better coverage and stability than both SMS-EMOA and SPEA-II with Nemenyi post-hoc tests confirming a significant difference, p < 0.001. See Table 2 for pair-wise p-values.",
+   "Table 1: Performance metrics across generated and real-world instances."
+  ]
+ },
+ {
+  "id": "demo-paper-sci-6e-15",
+  "source": "demo-paper",
+  "category": "scientific_notation",
+  "tags": [
+   "inline",
+   "mixed_prose"
+  ],
+  "input": "6.00 \\( \\times \\) 10 \\( ^{-15} \\)",
+  "expected": "six point zero zero times ten to the minus fifteen",
+  "previous_paragraphs": [
+   "The experimental suite consists of 96 instances. The dimensions \\( (|I|, |J|) \\) are selected from \\( \\{(200, 40), (250, 45), (300, 50), (350, 55)\\} \\) . For each dimension, eight combinations of \\( (|K|, |L|) \\) are evaluated: \\( (2, 2), (3, 2), (3, 3), (4, 2), (4, 3), (4, 4), (5, 3) \\) , and \\( (5, 5) \\) . Each combination is tested with \\( R \\in \\{40, 50, 60\\} \\) . These 96 instances are generated using sequential seeds \\( s \\in \\{0, \\ldots, 95\\} \\) , where seeds 0–23 correspond to \\( (|I|, |J|) = (200, 40) \\) , seeds 24–47 to \\( (250, 45) \\) , seeds 48–71 to \\( (300, 50) \\) , and seeds 72–95 to \\( (350, 55) \\) . Within each size group, the seed increments according to the lexicographic order of \\( (|K|, |L|, R) \\) configurations.",
+   "4.2 Experiment setup"
+  ]
+ },
+ {
+  "id": "demo-paper-sci-4e-5",
+  "source": "demo-paper",
+  "category": "scientific_notation",
+  "tags": [
+   "inline",
+   "mixed_prose"
+  ],
+  "input": "4.43 \\( \\times \\) 10 \\( ^{-5} \\)",
+  "expected": "four point four three times ten to the minus five",
+  "previous_paragraphs": [
+   "Fig. 2: Approximations of the Pareto front for Serbia instance",
+   "Table 2: Nemenyi post-hoc test results and average ranks for performance metrics across all instances. Diagonal elements represent the average rank, while off-diagonal elements provide the pairwise p-values."
+  ]
+ },
+ {
+  "id": "demo-paper-approx-zero",
+  "source": "demo-paper",
+  "category": "scientific_notation",
+  "tags": [
+   "inline",
+   "mixed_prose"
+  ],
+  "input": "\\( \\approx \\) 0.0",
+  "expected": "approximately zero point zero",
+  "previous_paragraphs": [
+   "Fig. 2: Approximations of the Pareto front for Serbia instance",
+   "Table 2: Nemenyi post-hoc test results and average ranks for performance metrics across all instances. Diagonal elements represent the average rank, while off-diagonal elements provide the pairwise p-values."
+  ]
+ },
+ {
+  "id": "demo-paper-citation",
+  "source": "demo-paper",
+  "category": "edge",
+  "tags": [
+   "inline",
+   "citation"
+  ],
+  "input": "[15]",
+  "expected": "",
+  "previous_paragraphs": [
+   "Maximal Covering Location Problem (MCLP) is a well-known facility location problem, introduced by Church and Révelle [11] in 1974. The MCLP starts from",
+   "the set of potential service centers, the set of customers with given demands, and a pre-defined coverage radius. A customer is considered covered by a service center if the distance between the customer and the service center is not greater than the given coverage radius. This concept is also known as binary coverage. The objective of MCLP is to locate fixed number of service centers, so as to maximize the sum of demands for covered customers. As there is no capacity restrictions involved, it is assumed that each customer is served by its closest center, in the sense of distance, which can also be observed as travel costs or time."
+  ]
+ },
+ {
+  "id": "demo-paper-citation-2",
+  "source": "demo-paper",
+  "category": "edge",
+  "tags": [
+   "inline",
+   "citation"
+  ],
+  "input": "[2]",
+  "expected": "",
+  "previous_paragraphs": [
+   "1.1 Related work",
+   "This study is related to the variants of MCLP with two or more objectives considered. The first bi-objective MCLP was proposed by Church et al. [12], which maximizes the total demand of covered users while minimizing the total weighted distance between uncovered users and the nearest facility. Badri et al. [4] use a multi-objective MCLP to model the fire station deployment problem. The objectives consider travel times and travel distances from fire stations to demand sites, technical requirements, deployment costs, and political factors."
+  ]
+ },
+ {
+  "id": "demo-paper-eq1",
+  "source": "demo-paper",
+  "category": "long",
+  "tags": [
+   "display",
+   "cases"
+  ],
+  "input": "x_{ki}=\\begin{cases}1,&if there is an emergency unit that can react\\\\&on incident of type k\\in K in city i\\in I,\\\\0,&otherwise\\end{cases} \\quad (1)",
+  "expected": "x sub k i equals one if there is an emergency unit that can react on incident of type k in K in city i in I, zero otherwise, equation one",
+  "previous_paragraphs": [
+   "By taking into account assumptions mentioned above, the goal of the considered problem is to find optimal locations for establishing police units of each type, such that the total number of incidents in covered cities is maximized (objective 1), while minimizing the total costs of emergency units (objective 2). The problem is denoted as the bi-objective Multi-Type Maximal Covering Location Problem (bi-objective MTMCLP). To our knowledge, this problem has not been considered in the literature up to now.",
+   "In order to present mathematical model of the bi-objective MTMCLP, two sets of binary variables are introduced:"
+  ]
+ },
+ {
+  "id": "demo-paper-eq2",
+  "source": "demo-paper",
+  "category": "long",
+  "tags": [
+   "display",
+   "cases"
+  ],
+  "input": "y_{lj}=\\begin{cases}1,&if there is an established emergency unit\\\\&of type l\\in L on location j\\in J,\\\\0,&otherwise\\end{cases} \\quad (2)",
+  "expected": "y sub l j equals one if there is an established emergency unit of type l in L on location j in J, zero otherwise, equation two",
+  "previous_paragraphs": [
+   "x_{ki}=\\begin{cases}1,&if there is an emergency unit that can react\\\\&on incident of type k\\in K in city i\\in I,\\\\0,&otherwise\\end{cases} \\quad (1)",
+   "and"
+  ]
+ },
+ {
+  "id": "demo-paper-eq3",
+  "source": "demo-paper",
+  "category": "sum_product",
+  "tags": [
+   "display"
+  ],
+  "input": "\\max\\sum_{k\\in K}\\sum_{i\\in I}a_{ki}x_{ki} \\quad (3)",
+  "expected": "the maximum of the sum over k in K, the sum over i in I, of a sub k i x sub k i, equation three",
+  "previous_paragraphs": [
+   "y_{lj}=\\begin{cases}1,&if there is an established emergency unit\\\\&of type l\\in L on location j\\in J,\\\\0,&otherwise\\end{cases} \\quad (2)",
+   "By using the above notation, the bi-objective MTMCLP may be formulated as an Integer Linear Program (ILP) as follows:"
+  ]
+ },
+ {
+  "id": "demo-paper-eq4",
+  "source": "demo-paper",
+  "category": "sum_product",
+  "tags": [
+   "display"
+  ],
+  "input": "\\min\\sum_{l\\in L}\\sum_{j\\in J}f_{lj}y_{lj} \\quad (4)",
+  "expected": "the minimum of the sum over l in L, the sum over j in J, of f sub l j y sub l j, equation four",
+  "previous_paragraphs": [
+   "By using the above notation, the bi-objective MTMCLP may be formulated as an Integer Linear Program (ILP) as follows:",
+   "\\max\\sum_{k\\in K}\\sum_{i\\in I}a_{ki}x_{ki} \\quad (3)"
+  ]
+ },
+ {
+  "id": "demo-paper-eq5",
+  "source": "demo-paper",
+  "category": "sum_product",
+  "tags": [
+   "display",
+   "long"
+  ],
+  "input": "x_{ki}\\leq\\sum_{l\\in L(k)}\\sum_{j\\in J(i)}y_{lj}\\quad\\forall k\\in K\\quad\\forall i\\in I, \\quad (5)",
+   "expected": "x sub k i is less than or equal to the sum over l in L of k, the sum over j in J of i, of y sub l j, for all k in K, for all i in I, equation five",
+  "previous_paragraphs": [
+   "\\min\\sum_{l\\in L}\\sum_{j\\in J}f_{lj}y_{lj} \\quad (4)",
+   "such that"
+  ]
+ },
+ {
+  "id": "demo-paper-eq6",
+  "source": "demo-paper",
+  "category": "sum_product",
+  "tags": [
+   "display"
+  ],
+  "input": "\\sum_{j\\in J}y_{lj}\\leq b_{l}\\quad\\forall l\\in L, \\quad (6)",
+  "expected": "the sum over j in J of y sub l j is less than or equal to b sub l for all l in L, equation six",
+  "previous_paragraphs": [
+   "such that",
+   "x_{ki}\\leq\\sum_{l\\in L(k)}\\sum_{j\\in J(i)}y_{lj}\\quad\\forall k\\in K\\quad\\forall i\\in I, \\quad (5)"
+  ]
+ },
+ {
+  "id": "demo-paper-eq7",
+  "source": "demo-paper",
+  "category": "set_notation",
+  "tags": [
+   "display"
+  ],
+  "input": "x_{ki}\\in\\{0,1\\}\\quad\\forall k\\in K\\quad\\forall i\\in I, \\quad (7)",
+  "expected": "x sub k i in the set zero, one, for all k in K, for all i in I, equation seven",
+  "previous_paragraphs": [
+   "x_{ki}\\leq\\sum_{l\\in L(k)}\\sum_{j\\in J(i)}y_{lj}\\quad\\forall k\\in K\\quad\\forall i\\in I, \\quad (5)",
+   "\\sum_{j\\in J}y_{lj}\\leq b_{l}\\quad\\forall l\\in L, \\quad (6)"
+  ]
+ },
+ {
+  "id": "demo-paper-eq8",
+  "source": "demo-paper",
+  "category": "set_notation",
+  "tags": [
+   "display"
+  ],
+  "input": "y_{lj}\\in\\{0,1\\}\\quad\\forall l\\in L\\quad\\forall j\\in J. \\quad (8)",
+  "expected": "y sub l j in the set zero, one, for all l in L, for all j in J, equation eight",
+  "previous_paragraphs": [
+   "\\sum_{j\\in J}y_{lj}\\leq b_{l}\\quad\\forall l\\in L, \\quad (6)",
+   "x_{ki}\\in\\{0,1\\}\\quad\\forall k\\in K\\quad\\forall i\\in I, \\quad (7)"
+  ]
+ },
+ {
+  "id": "demo-paper-eq9-aligned",
+  "source": "demo-paper",
+  "category": "long",
+  "tags": [
+   "display",
+   "long",
+   "aligned"
+  ],
+  "input": "\\begin{aligned}total covered incidents&=10^{7}+100\\cdot\\sum_{l\\in L}\\max\\Big(0,\\sum_{j\\in J}y_{lj}-b_{l}\\Big),\\\\ total unit cost&=10^{7}+100\\cdot\\sum_{l\\in L}\\sum_{j\\in J}y_{lj}.\\end{aligned}",
+  "expected": "total covered incidents equals ten to the seventh plus one hundred times the sum over l in L of the maximum of zero and the sum over j in J of y sub l j minus b sub l, and total unit cost equals ten to the seventh plus one hundred times the sum over l in L, the sum over j in J, of y sub l j",
+  "previous_paragraphs": [
+   "3.3 Constraint handling and penalty scheme",
+   "When a solution violates the problem’s constraints, a large graded penalty is returned instead of the true objectives. Predefined penalty bases and scaling factors order infeasible solutions by severity:"
+  ]
+ },
+ {
+  "id": "demo-paper-alg2",
+  "source": "demo-paper",
+  "category": "long",
+  "tags": [
+   "inline",
+   "algorithm",
+   "mixed_prose"
+  ],
+  "input": "Algorithm 2 Objective 2 - Total unit cost (to minimize) 1: \\( totCost \\leftarrow 0 \\) 2: for each unit type \\( l \\in L \\) do 3: for each potential location \\( j \\in J \\) do 4: if \\( y[l][j] = 1 \\) then 5: \\( totCost \\leftarrow totCost + f[l][j] \\) 6: end if 7: end for 8: end for",
+   "expected": "Algorithm two Objective two, Total unit cost, to minimize. tot cost is set to zero. For each unit type l in L do. For each potential location j in J do. If y sub l j equals one then. tot cost is set to tot cost plus f sub l j. End if. End for. End for.",
+  "previous_paragraphs": [
+   "3.2 Evaluation of the objective functions",
+   "The evaluation process computes two objective functions for each candidate matrix Y. The steps of calculating objective functions 1 and 2 are described in Algorithms 1 and 2, respectively. Note that each objective was implemented using vectorized operations. Algorithms 1 and 2 show implementation-agnostic steps for their calculation."
+  ]
+ },
+ {
+  "id": "demo-paper-alg1",
+  "source": "demo-paper",
+  "category": "long",
+  "tags": [
+   "inline",
+   "algorithm",
+   "mixed_prose"
+  ],
+  "input": "Algorithm 1 Objective 1 - Total covered incidents (to maximize) 1: for each unit type \\( l \\in L \\) do 2: for each city \\( i \\in I \\) do 3: \\( cov[l][i] \\leftarrow 0 \\) 4: for each potential location \\( j \\in J \\) do 5: if \\( y[l][j] = 1 \\) and \\( D[i][j] = 1 \\) then 6: \\( cov[l][i] \\leftarrow 1 \\) 7: break 8: end if 9: end for 10: end for 11: end for",
+   "expected": "Algorithm one Objective one, Total covered incidents, to maximize. For each unit type l in L do. For each city i in I do. cov sub l i is set to zero. For each potential location j in J do. If y sub l j equals one and D sub i j equals one then. cov sub l i is set to one. Break. End if. End for. End for. End for.",
+  "previous_paragraphs": [
+   "3.2 Evaluation of the objective functions",
+   "The evaluation process computes two objective functions for each candidate matrix Y. The steps of calculating objective functions 1 and 2 are described in Algorithms 1 and 2, respectively. Note that each objective was implemented using vectorized operations. Algorithms 1 and 2 show implementation-agnostic steps for their calculation."
+  ]
+ }
+]
