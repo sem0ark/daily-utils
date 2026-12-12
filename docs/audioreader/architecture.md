@@ -30,7 +30,7 @@ Ingest worker (per document)
 | `PDFAR_DATA_DIR` | `data` | API, worker |
 | `PDFAR_ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | API |
 | `PDFAR_MAX_FILE_SIZE` | 400 MiB | API |
-| `INGEST_MODE` | `mlx` | API → worker (`native` \| `mlx` \| `hybrid`; anything else is rejected at startup) |
+| `INGEST_MODE` | `hybrid` | API → worker (`native` \| `mlx` \| `hybrid`; anything else is rejected at startup) |
 | `TTS_PROVIDER` | `kokoro` | API (`kokoro` \| `fake`; `/health` `features.tts` = provider usable: `fake` always, `kokoro` when the `tts` uv group is installed) |
 | `MLX_OCR_MODEL` | `mlx-community/DeepSeek-OCR-2-bf16` | worker |
 | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_DEPLOYMENT`, `AZURE_OPENAI_API_VERSION` | unset | worker (formulas) |

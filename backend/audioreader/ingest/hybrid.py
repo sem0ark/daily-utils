@@ -3,6 +3,7 @@ from typing import Any
 
 from backend.audioreader.contracts import COORD_MAX
 from backend.audioreader.ingest import align, native
+from backend.audioreader.ingest.ocr import xy_cut_sort
 
 LIGATURES = str.maketrans(
     {
@@ -188,20 +189,6 @@ def recover_unclaimed(page: dict[str, Any], used: set[int]) -> list[dict[str, An
     return [d for d in drafts if len(d["words"]) >= RECOVERY_MIN_WORDS]
 
 
-def insert_by_position(
-    drafts: list[dict[str, Any]], extra: list[dict[str, Any]]
-) -> list[dict[str, Any]]:
-    result = list(drafts)
-    for draft in extra:
-        top = draft["bbox"][1]
-        position = next(
-            (i for i, other in enumerate(result) if other["bbox"][1] > top),
-            len(result),
-        )
-        result.insert(position, draft)
-    return result
-
-
 def merge_page(
     blocks: list[dict[str, Any]], page: dict[str, Any]
 ) -> tuple[list[dict[str, Any]], int]:
@@ -211,7 +198,8 @@ def merge_page(
     for block in blocks:
         drafts.extend(merge_block(block, page["words"], used))
     recovered = recover_unclaimed(page, used)
-    return insert_by_position(drafts, recovered), len(recovered)
+    # one XY cut over OCR blocks and recovered native paragraphs: columns stay intact
+    return xy_cut_sort(drafts + recovered), len(recovered)
 
 
 def merge_document(
