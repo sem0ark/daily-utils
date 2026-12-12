@@ -214,7 +214,6 @@ __marimo__/
 
 output
 archive
-session*
 
 # Audioreader: runtime data, local fixtures and eval runs stay out of git.
 data
