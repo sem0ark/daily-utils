@@ -1,0 +1,40 @@
+{
+  "job_id": "job_0123456789ab",
+  "processor": "audioreader-tts",
+  "file_name": "doc_0123456789ab",
+  "created_at": "2026-01-01T00:00:00Z",
+  "status": "processing",
+  "progress": 50,
+  "pages_completed": 2,
+  "total_pages": 3,
+  "message": "",
+  "error": null,
+  "result_files": [],
+  "meta": {
+    "voice": "fake_a",
+    "speed": 1.25,
+    "sample_rate": 24000,
+    "focus_element_id": "p0001_e014",
+    "lookahead": 4,
+    "avg_render_seconds": 0.8,
+    "avg_audio_seconds": 3.2
+  },
+  "parts": [
+    {
+      "id": "p0001_e001",
+      "status": "ready",
+      "duration_samples": 60000,
+      "spans": [
+        { "element_id": "p0001_e001", "word_index": 0, "start_sample": 0, "end_sample": 24000 },
+        { "element_id": "p0001_e001", "word_index": 1, "start_sample": 24000, "end_sample": 56400 }
+      ]
+    },
+    {
+      "id": "p0001_e014",
+      "status": "ready",
+      "duration_samples": 96000,
+      "spans": [{ "element_id": "p0001_e014", "word_index": 0, "start_sample": 0, "end_sample": 20000 }]
+    },
+    { "id": "p0001_e015", "status": "rendering" }
+  ]
+}
