@@ -11,7 +11,7 @@ export function App() {
       <RouteErrorBoundary>
         <Switch>
           {NAVIGATION_CONFIG.map((item) => (
-            <Route key={item.path} path={item.path}>
+            <Route key={item.path} path={item.matchPath ?? item.path}>
               <Layout>{item.element}</Layout>
             </Route>
           ))}
