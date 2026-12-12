@@ -120,6 +120,7 @@ def _run(
     rep: Reporter,
     password: str | None = None,
     pages: str | None = None,
+    formula_cache: Path | None = None,
 ) -> tuple[int, range]:
     source = document_dir / "source.pdf"
     if not source.is_file():
@@ -195,10 +196,16 @@ def _run(
 
     rep.progress("formulas", 0.0)
     cfg = formulas.azure_config_from_env()
+    cache = None
     if cfg is not None and mode in OCR_INGEST_MODES:
         speaker = formulas.AzureFormulaSpeaker(cfg)
+        if formula_cache is not None:
+            cache = formulas.FormulaCache(formula_cache, cfg.deployment)
     stats = formulas.apply_formulas(
-        drafts, speaker, on_progress=lambda i, n: rep.progress("formulas", i / n)
+        drafts,
+        speaker,
+        on_progress=lambda i, n: rep.progress("formulas", i / n),
+        cache=cache,
     )
     meta["formulas"] = stats.as_meta()
     meta["cleanup"] = cleanup.clean_drafts(
@@ -240,6 +247,11 @@ def main(argv: list[str] | None = None) -> int:
         help="convert only START-END (0-based, END exclusive); default is the whole document",
     )
     ap.add_argument(
+        "--formula-cache",
+        type=Path,
+        help="file that keeps the LLM's spoken formulas across documents and runs",
+    )
+    ap.add_argument(
         "--password-stdin",
         action="store_true",
         help="read the PDF password from the first line of stdin (never from argv)",
@@ -260,7 +272,14 @@ def main(argv: list[str] | None = None) -> int:
     )  # stray prints from libraries must never corrupt the JSON-lines channel
     _install_sigterm()
     try:
-        page_count, span = _run(args.document_dir, args.mode, rep, password, args.pages)
+        page_count, span = _run(
+            args.document_dir,
+            args.mode,
+            rep,
+            password,
+            args.pages,
+            args.formula_cache,
+        )
     except _Cancelled:
         _LOG.info("cancelled")
         return 143

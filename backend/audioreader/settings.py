@@ -113,6 +113,10 @@ class Settings:
         )
 
     @property
+    def formula_cache_path(self) -> Path:
+        return self.data_dir / "formula-cache.jsonl"
+
+    @property
     def tts_cache_dir(self) -> Path:
         return self.data_dir / "tts-cache"
 
@@ -126,5 +130,7 @@ class Settings:
             "--mode",
             self.ingest_mode,
             "--password-stdin",
+            "--formula-cache",
+            str(self.formula_cache_path),
             *(["--pages", pages] if pages else []),
         ]
