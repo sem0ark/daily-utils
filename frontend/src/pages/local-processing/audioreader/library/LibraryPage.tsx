@@ -2,13 +2,13 @@ import { useCallback, useState } from "react";
 import { ArrowPathIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import clsx from "clsx";
 import { FileUpload } from "../../../../common/FileUpload";
+import { Button } from "../../../../common/components/buttons";
 import { LocalServerError } from "../../local-server/api";
 import { useLocalServerDiscovery } from "../../local-server/localServerContext";
 import { LocalProcessorNotice } from "../../LocalProcessorNotice";
 import { useDocuments } from "../api/useDocuments";
 import type { DocumentGroup } from "../api/documentGroups";
 import { AUDIOREADER_PROCESSOR, AUDIOREADER_TTS_PROCESSOR } from "../contracts";
-import { buttonClass, errorPanelClass } from "../ui";
 import { DocumentList } from "./DocumentList";
 import { ServerNotice } from "./ServerNotice";
 
@@ -95,20 +95,23 @@ export function LibraryPage() {
           </p>
         )}
         {!uploading && uploadError && (
-          <div role="alert" className={clsx("flex items-center gap-2", errorPanelClass)}>
+          <div
+            role="alert"
+            className="flex items-center gap-2 rounded-lg border-2 border-red-500 bg-red-50 p-2 text-sm text-red-800"
+          >
             <ExclamationTriangleIcon className="size-4 shrink-0" aria-hidden />
             <span className="min-w-0 flex-1 break-words">Upload failed: {uploadError}</span>
             {pending && (
-              <button type="button" className={buttonClass} onClick={() => void doUpload(pending)} disabled={!enabled}>
+              <Button onClick={() => void doUpload(pending)} disabled={!enabled}>
                 Retry
-              </button>
+              </Button>
             )}
           </div>
         )}
       </div>
 
       {(error || actionError) && enabled && (
-        <div role="alert" className={errorPanelClass}>
+        <div role="alert" className="rounded-lg border-2 border-red-500 bg-red-50 p-2 text-sm text-red-800">
           {actionError ?? `Could not refresh documents: ${messageOf(error)}`}
         </div>
       )}

@@ -3,6 +3,7 @@ import contextlib
 import importlib.util
 import json
 import logging
+import os
 import shutil
 import signal
 from collections import deque
@@ -17,6 +18,7 @@ from backend.audioreader.contracts import IngestStage
 from backend.audioreader.settings import OCR_INGEST_MODES
 from backend.jobs import Job, JobRejected
 from backend.processor_base import BaseProcessor
+from backend.resource_guard import acquire_compute_lock
 
 logger = logging.getLogger(__name__)
 
@@ -132,8 +134,6 @@ class IngestProcessor(BaseProcessor):
         self._current: Job | None = None
         self._worker: asyncio.subprocess.Process | None = None
 
-    # -- request validation ------------------------------------------------
-
     def validate_upload(self, job: Job, file_path: Path) -> None:
         """The first job of a document: it brings the PDF, and its id names the document."""
         with file_path.open("rb") as handle:
@@ -185,10 +185,7 @@ class IngestProcessor(BaseProcessor):
                 "pages": pages,
             }
         )
-        # Recorded now, so a job still queued at shutdown comes back as interrupted.
         self.context.storage.save_job(job)
-
-    # -- lifecycle ---------------------------------------------------------
 
     def restore(self) -> list[Job]:
         storage = self.context.storage
@@ -241,8 +238,6 @@ class IngestProcessor(BaseProcessor):
             "formulas": settings.formulas_configured,
         }
 
-    # -- processing --------------------------------------------------------
-
     async def process(self, job: Job, file_path: Path | None) -> None:
         storage = self.context.storage
         document_id = job.meta["document_id"]
@@ -264,7 +259,8 @@ class IngestProcessor(BaseProcessor):
         storage.save_job(job)
         self._current = job
         try:
-            await self._run_worker(job, directory)
+            async with acquire_compute_lock(f"Ingest {job.job_id}"):
+                await self._run_worker(job, directory)
         finally:
             self._current = None
             self._worker = None
@@ -280,6 +276,7 @@ class IngestProcessor(BaseProcessor):
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
                 limit=1 << 22,
+                start_new_session=True,
             )
         except OSError as error:
             self._fail(job, f"cannot start worker: {error}")
@@ -387,21 +384,23 @@ class IngestProcessor(BaseProcessor):
             if stage is not None:
                 job.meta = {**job.meta, "stage": stage.value}
                 job.message = stage.value
-            value = message.get("progress")
-            if isinstance(value, int | float):
-                job.progress = max(job.progress, min(100, int(float(value) * 100)))
+            progress_value = message.get("progress")
+            if isinstance(progress_value, int | float):
+                job.progress = max(
+                    job.progress, min(100, int(float(progress_value) * 100))
+                )
 
     async def _terminate(self) -> None:
         worker = self._worker
         if worker is None or worker.returncode is not None:
             return
         with contextlib.suppress(ProcessLookupError):
-            worker.send_signal(signal.SIGTERM)
+            os.killpg(worker.pid, signal.SIGTERM)
         try:
             await asyncio.wait_for(worker.wait(), self.kill_after)
         except TimeoutError:
             with contextlib.suppress(ProcessLookupError):
-                worker.kill()
+                os.killpg(worker.pid, signal.SIGKILL)
             await worker.wait()
 
 

@@ -51,9 +51,6 @@ class EncodePDFProcessor(BaseProcessor):
             process_encode_pdf, job, file_path, job.forget("password") or ""
         )
 
-    async def stop(self) -> None:
-        return
-
 
 def create_processor() -> EncodePDFProcessor:
     return EncodePDFProcessor()

@@ -34,7 +34,7 @@ describe("DocumentRow states", () => {
   it("partial: read what is converted; a stopped document offers to convert the rest", () => {
     const g = group(job("completed", "a", [0, 20]));
     expect(row(g)).toContain(">Read<");
-    expect(row(g)).not.toContain("Convert the rest");
+    expect(row(g)).toContain("Convert the rest");
     const stopped = row(g, { paused: true });
     expect(stopped).toContain("Convert the rest");
     expect(stopped).toContain("Stopped.");

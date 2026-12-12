@@ -3,6 +3,41 @@ import { DocumentStore } from "./DocumentStore";
 import { makeManifest } from "./testkit";
 
 describe("DocumentStore", () => {
+  it("restores document-specific reading state and saves it asynchronously", () => {
+    vi.useFakeTimers();
+    const values = new Map<string, string>();
+    vi.stubGlobal("window", {});
+    vi.stubGlobal("localStorage", {
+      clear: () => values.clear(),
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+    });
+    localStorage.clear();
+    const first = new DocumentStore();
+    first.load("d1", makeManifest());
+    first.setPlayback({ activeElementId: "el_002", speed: 1.5, voice: "af" });
+    first.setRead(new Set(["el_001"]));
+    first.setViewport({ currentPage: 2, zoom: 1.75, fit: "custom" });
+
+    expect(localStorage.getItem("audioreader.document-state")).toBeNull();
+
+    vi.runAllTimers();
+    const restored = new DocumentStore();
+    restored.load("d1", makeManifest());
+    expect(restored.getSnapshot()).toMatchObject({
+      playback: { activeElementId: "el_002", speed: 1.5, voice: "af", status: "idle" },
+      viewport: { currentPage: 2, zoom: 1.75, fit: "custom" },
+    });
+    expect([...restored.getSnapshot().readElementIds]).toEqual(["el_001"]);
+
+    const other = new DocumentStore();
+    other.load("d2", makeManifest());
+    expect(other.getSnapshot().playback.activeElementId).toBeNull();
+    expect(other.getSnapshot().viewport.currentPage).toBe(1);
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
   it("loads manifest and looks up elements", () => {
     const s = new DocumentStore();
     s.load("d1", makeManifest());
@@ -45,14 +80,14 @@ describe("DocumentStore", () => {
     expect(s.getSnapshot()).not.toBe(r);
   });
 
-  it("notifies subscribers until unsubscribed and preserves prefs on load", () => {
+  it("notifies subscribers until unsubscribed and loads fresh document defaults", () => {
     const s = new DocumentStore();
     const l = vi.fn();
     const off = s.subscribe(l);
     s.setPlayback({ speed: 1.5, voice: "af" });
     expect(l).toHaveBeenCalledTimes(1);
     s.load("d1", makeManifest());
-    expect(s.getSnapshot().playback).toMatchObject({ speed: 1.5, voice: "af", status: "idle" });
+    expect(s.getSnapshot().playback).toMatchObject({ speed: 1, voice: "", status: "idle" });
     off();
     s.setPlayback({ speed: 2 });
     expect(l).toHaveBeenCalledTimes(2);

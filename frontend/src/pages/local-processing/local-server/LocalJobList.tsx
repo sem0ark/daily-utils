@@ -1,4 +1,5 @@
 import { isJobActive, type JobStatusResponse } from "./types";
+import { Button } from "../../../common/components/buttons";
 
 export const LocalJobList = ({
   jobs,
@@ -33,29 +34,14 @@ export const LocalJobList = ({
           </div>
           <div className="flex shrink-0 gap-2">
             {isJobActive(job.status) && (
-              <button
-                onClick={() => onCancel(job)}
-                className="rounded-md border-2 border-neutral-500 px-3 py-1 text-sm font-bold hover:border-red-500"
-              >
+              <Button onClick={() => onCancel(job)} className="hover:border-red-500">
                 Cancel
-              </button>
+              </Button>
             )}
             {job.status === "completed" && (
               <div className="flex shrink-0 gap-2">
-                {onPreview && (
-                  <button
-                    onClick={() => onPreview(job)}
-                    className="rounded-md border-2 border-neutral-500 px-3 py-1 text-sm font-bold hover:border-blue-500"
-                  >
-                    Preview
-                  </button>
-                )}
-                <button
-                  onClick={() => onDownload(job)}
-                  className="rounded-md border-2 border-neutral-500 px-3 py-1 text-sm font-bold hover:border-blue-500"
-                >
-                  Download
-                </button>
+                {onPreview && <Button onClick={() => onPreview(job)}>Preview</Button>}
+                <Button onClick={() => onDownload(job)}>Download</Button>
               </div>
             )}
           </div>

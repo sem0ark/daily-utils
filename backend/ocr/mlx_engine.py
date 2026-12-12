@@ -1,10 +1,12 @@
 import asyncio
 import base64
+import contextlib
 import logging
 import os
 import shlex
 import signal
 import subprocess
+import time
 from pathlib import Path
 
 import httpx
@@ -12,8 +14,10 @@ from openai import OpenAI
 
 from backend.config import JOB_TIMEOUT, MLX_PORT, MODEL_PATH
 from backend.ocr.layout import parse_deepseek_blocks, xy_cut_sort
+from backend.resource_guard import acquire_compute_lock
 
 LOG = logging.getLogger("daily-utils.mlx")
+_STOP_TIMEOUT_SECONDS = 5.0
 
 
 class MLXEngine:
@@ -54,12 +58,35 @@ class MLXEngine:
         )
 
     def _kill_by_port(self) -> None:
-        """Terminate every process currently using the MLX port."""
-        for pid in self._get_pids_by_port():
+        """Terminate every process group using the MLX port, escalating if needed."""
+        pids = self._get_pids_by_port()
+        for pid in pids:
             try:
-                os.kill(pid, signal.SIGTERM)
+                os.killpg(pid, signal.SIGTERM)
             except ProcessLookupError:
-                pass
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, signal.SIGTERM)
+        deadline = time.monotonic() + _STOP_TIMEOUT_SECONDS
+        while time.monotonic() < deadline and any(
+            self._process_exists(pid) for pid in pids
+        ):
+            time.sleep(0.1)
+        for pid in pids:
+            if self._process_exists(pid):
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(pid, signal.SIGKILL)
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, signal.SIGKILL)
+
+    @staticmethod
+    def _process_exists(pid: int) -> bool:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            return True
+        return True
 
     async def is_healthy(self) -> bool:
         """Check whether the MLX server is accepting health requests."""
@@ -86,7 +113,9 @@ class MLXEngine:
             existing_pids = await asyncio.to_thread(self._get_pids_by_port)
             if existing_pids:
                 LOG.info(
-                    f"Cleaning up stale processes {existing_pids} on port {MLX_PORT}"
+                    "Cleaning up stale processes %s on port %s",
+                    existing_pids,
+                    MLX_PORT,
                 )
                 await asyncio.to_thread(self._kill_by_port)
                 await asyncio.sleep(1)
@@ -106,18 +135,19 @@ class MLXEngine:
 
     async def ocr(self, image_path: Path) -> str:
         """Convert one image to markdown using the shared MLX model."""
-        await self.ensure_running()
+        async with acquire_compute_lock(f"MLX OCR {image_path.name}"):
+            await self.ensure_running()
 
-        image_type = image_path.suffix.lstrip(".").lower() or "png"
-        image_bytes = await asyncio.to_thread(image_path.read_bytes)
-        encoded = base64.b64encode(image_bytes).decode("ascii")
+            image_type = image_path.suffix.lstrip(".").lower() or "png"
+            image_bytes = await asyncio.to_thread(image_path.read_bytes)
+            encoded = base64.b64encode(image_bytes).decode("ascii")
 
-        raw_output = await asyncio.wait_for(
-            asyncio.to_thread(
-                self._complete, f"data:image/{image_type};base64,{encoded}"
-            ),
-            timeout=JOB_TIMEOUT,
-        )
+            raw_output = await asyncio.wait_for(
+                asyncio.to_thread(
+                    self._complete, f"data:image/{image_type};base64,{encoded}"
+                ),
+                timeout=JOB_TIMEOUT,
+            )
         if self.model_type == "deepseek":
             return self._process_structured_output(raw_output)
         return raw_output
@@ -156,5 +186,5 @@ class MLXEngine:
         """Stop every MLX server process using the configured port."""
         pids = await asyncio.to_thread(self._get_pids_by_port)
         if pids:
-            LOG.info(f"Stopping MLX server processes {pids}")
+            LOG.info("Stopping MLX server processes %s", pids)
             await asyncio.to_thread(self._kill_by_port)
