@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useStoreSelector } from "../useStoreSelector";
 import { HighlightOverlay } from "../highlight/HighlightOverlay";
 import { mockManifest } from "./mockManifest";
-import { PlayerControls } from "../player/PlayerControls";
+import { FocusCurrent, PlayerControls, ZoomControls } from "../player/PlayerControls";
 import { handleShortcut, type ShortcutActions } from "./shortcuts";
 import { StubDocumentStore, StubRunner } from "./stubStore";
 import { LocalServerContext } from "../../local-server/localServerContext";
@@ -93,7 +93,13 @@ describe("useStoreSelector", () => {
 describe("PlayerControls", () => {
   it("toggles play/pause and disables audio controls when TTS is down", () => {
     const { store, runner } = setup();
-    const { rerender } = render(<PlayerControls store={store} runner={runner} voices={voices} ttsAvailable />);
+    const { rerender } = render(
+      <>
+        <PlayerControls store={store} runner={runner} voices={voices} ttsAvailable />
+        <ZoomControls store={store} />
+        <FocusCurrent store={store} />
+      </>,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Play" }));
     expect(runner.calls[0]).toBe("play:");
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
@@ -101,7 +107,13 @@ describe("PlayerControls", () => {
     fireEvent.click(screen.getByRole("button", { name: "Play" }));
     expect(runner.calls).toContain("resume");
 
-    rerender(<PlayerControls store={store} runner={runner} voices={[]} ttsAvailable={false} />);
+    rerender(
+      <>
+        <PlayerControls store={store} runner={runner} voices={[]} ttsAvailable={false} />
+        <ZoomControls store={store} />
+        <FocusCurrent store={store} />
+      </>,
+    );
     expect((screen.getByRole("button", { name: /Play|Pause/ }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("button", { name: "Next element" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getAllByRole("combobox")[1] as HTMLSelectElement).disabled).toBe(true);
@@ -111,7 +123,13 @@ describe("PlayerControls", () => {
   it("next/prev seek, speed and zoom update", () => {
     const { store, runner } = setup();
     act(() => store.setPlayback({ activeElementId: "el_014" }));
-    render(<PlayerControls store={store} runner={runner} voices={voices} ttsAvailable />);
+    render(
+      <>
+        <PlayerControls store={store} runner={runner} voices={voices} ttsAvailable />
+        <ZoomControls store={store} />
+        <FocusCurrent store={store} />
+      </>,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Next element" }));
     fireEvent.click(screen.getByRole("button", { name: "Previous element" }));
     expect(runner.calls).toContain("seek:el_015");
@@ -126,7 +144,12 @@ describe("PlayerControls", () => {
   it("focuses the page containing the currently playing element", () => {
     const { store, runner } = setup();
     act(() => store.setPlayback({ status: "streaming", activeElementId: "el_014" }));
-    render(<PlayerControls store={store} runner={runner} voices={voices} ttsAvailable />);
+    render(
+      <>
+        <PlayerControls store={store} runner={runner} voices={voices} ttsAvailable />
+        <FocusCurrent store={store} />
+      </>,
+    );
 
     const focus = screen.getByRole("button", { name: "Focus current" });
     expect((focus as HTMLButtonElement).disabled).toBe(false);

@@ -12,7 +12,7 @@ import { AUDIOREADER_PATH } from "../paths";
 import { readerApi, type ReaderApi } from "./api";
 import { mockManifest } from "./mockManifest";
 import { PdfStage, type PdfDocLike } from "../stage/PdfStage";
-import { PlayerControls } from "../player/PlayerControls";
+import { FocusCurrent, PlayerControls, ZoomControls } from "../player/PlayerControls";
 import { useStoreSelector } from "../useStoreSelector";
 import { createRuntime, loadPdf, type Runtime } from "./runtime";
 import { documentText } from "./copyDocumentText";
@@ -27,7 +27,7 @@ export interface ReaderProps {
 
 const isMock = () => import.meta.env.DEV && new URLSearchParams(location.search).get("mock") === "1";
 
-const panel = "mx-auto flex max-w-xl flex-col gap-2 rounded-lg border-2 p-4";
+const panel = "mx-auto flex flex-col gap-2 rounded-lg border-2 p-4";
 
 function PlaybackErrorNotice({ runtime }: { runtime: Runtime }) {
   const error = useStoreSelector(runtime.store, (s) => s.playback.error);
@@ -142,6 +142,7 @@ export function Reader(props: ReaderProps) {
   const [parts, setParts] = useState<ReadonlyMap<string, ManifestPart>>(new Map());
   const [pdf, setPdf] = useState<PdfDocLike | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [textStatus, setTextStatus] = useState<string | null>(null);
   const requested = useRef(new Set<string>());
 
   const focus = useMemo(() => ({ documentId, page: focusPage }), [documentId, focusPage]);
@@ -229,12 +230,14 @@ export function Reader(props: ReaderProps) {
   const openOriginalText = () => {
     const tab = window.open("about:blank", "_blank");
     if (!tab) {
+      setTextStatus("Allow pop-ups");
       return;
     }
     const url = URL.createObjectURL(new Blob([originalText], { type: "text/plain;charset=utf-8" }));
     tab.opener = null;
     tab.location.href = url;
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    setTextStatus("Opened");
   };
 
   // Hand the merged pages to the store: the first time it loads, later ones keep playback and position.
@@ -278,15 +281,19 @@ export function Reader(props: ReaderProps) {
       {/* Reserved notice row: keeps layout stable whether or not audio is available. */}
       <div className="flex min-h-10 shrink-0 items-center gap-2 border-b-2 border-neutral-200 px-4 text-sm">
         <h1 className="truncate font-bold">{manifest.title}</h1>
-        <button
-          type="button"
-          className="ml-auto shrink-0 rounded-md border-2 border-neutral-200 bg-neutral-100 px-2 py-1 font-bold text-blue-500 hover:border-neutral-500 disabled:cursor-not-allowed disabled:text-neutral-500"
-          onClick={openOriginalText}
-          disabled={!originalText}
-          aria-label="Open original document text"
-        >
-          Open raw text
-        </button>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <FocusCurrent store={runtime.store} />
+          <ZoomControls store={runtime.store} />
+          <button
+            type="button"
+            className="h-8 rounded-md border border-neutral-200 bg-white px-2 text-xs font-bold text-neutral-600 hover:border-neutral-400 hover:text-blue-500 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={openOriginalText}
+            disabled={!originalText}
+            aria-label="Open original document text"
+          >
+            {textStatus ?? "Open raw text"}
+          </button>
+        </div>
         {group && (
           <ConversionStatus
             group={group}

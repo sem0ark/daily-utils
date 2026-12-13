@@ -1,7 +1,7 @@
 import type { PageRange } from "../contracts";
 
 /** Pages per conversion job. The server widens the last chunk so none is shorter than 10 pages. */
-export const CHUNK_PAGES = 20;
+export const CHUNK_PAGES = 10;
 
 const overlaps = (a: PageRange, b: PageRange) => a[0] < b[1] && b[0] < a[1];
 
@@ -13,7 +13,7 @@ export interface ChunkRequest {
   focusPage: number;
 }
 
-/** The grid chunk `[20i, 20i + 20)` cut at the end of the document. */
+/** The grid chunk `[10i, 10i + 10)` cut at the end of the document. */
 export const chunkRange = (index: number, pageCount: number): PageRange => [
   index * CHUNK_PAGES,
   Math.min((index + 1) * CHUNK_PAGES, pageCount),

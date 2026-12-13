@@ -56,7 +56,7 @@ export interface UseDocuments {
 
 /**
  * Lists documents (groups of ingest jobs) and keeps converting them: whenever a document has
- * room for another job, the next 20 pages are requested, those under the reader first. Polls once
+ * room for another job, the next 10 pages are requested, those under the reader first. Polls once
  * a second only while a job is pending or processing. `enabled=false` pauses all requests.
  */
 export function useDocuments(enabled = true, options: DocumentsOptions = {}): UseDocuments {
