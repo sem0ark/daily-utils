@@ -6,6 +6,7 @@ import type { DocumentStore } from "./DocumentStore";
 import { backoffDelay, computeLookahead, pollDelay } from "./scheduling";
 import { SyncTimeline } from "./SyncTimeline";
 import type { TtsClient, TtsElementStatus, TtsRequestStatus } from "./TtsClient";
+import { scheduleFrame } from "./frame";
 
 export const MAX_POLL_FAILURES = 5;
 export const PREFETCH_AHEAD = 3;
@@ -26,8 +27,7 @@ interface ActiveRequest {
   speed: number;
 }
 
-const defaultRaf = (cb: () => void): number =>
-  typeof requestAnimationFrame === "function" ? requestAnimationFrame(cb) : (setTimeout(cb, 16) as unknown as number);
+const defaultRaf = scheduleFrame;
 const defaultCaf = (id: number): void => {
   if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(id);
   else clearTimeout(id);

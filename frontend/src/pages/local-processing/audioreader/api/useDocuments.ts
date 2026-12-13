@@ -22,6 +22,10 @@ export function upsert(jobs: readonly DocumentJob[], job: DocumentJob): Document
 const toError = (e: unknown) => (e instanceof LocalServerError ? e : new LocalServerError(0, String(e)));
 const pagesParam = ([start, end]: PageRange) => `${start}-${end}`;
 
+function logLibrary(action: string, details: Record<string, unknown>): void {
+  console.debug(`[AudioreaderLibrary] ${action}`, details);
+}
+
 export interface DocumentsOptions {
   /** The document being read and the page the reader is on (0-based): it is converted first. */
   focus?: { documentId: string; page: number };
@@ -66,6 +70,7 @@ export function useDocuments(enabled = true, options: DocumentsOptions = {}): Us
   const { focus, password } = options;
   // Deliberately starts disabled: a hook remount must never resume conversion after reload.
   const [continueEnabled, setContinueEnabled] = useState(false);
+  const continueToEnd = useRef(false);
 
   useEffect(() => {
     alive.current = true;
@@ -75,13 +80,21 @@ export function useDocuments(enabled = true, options: DocumentsOptions = {}): Us
   }, []);
 
   const refresh = useCallback(async () => {
+    logLibrary("list:start", {});
     try {
       const list = await localApi.listJobs<DocumentJob>(AUDIOREADER_PROCESSOR);
       if (!alive.current) return;
       setJobs(list);
       setError(null);
+      logLibrary("list:success", {
+        jobs: list.length,
+        activeJobs: list.filter((job) => isJobActive(job.status)).length,
+        documents: groupDocuments(list).length,
+      });
     } catch (e) {
-      if (alive.current) setError(toError(e));
+      const error = toError(e);
+      logLibrary("list:error", { status: error.status, detail: error.detail });
+      if (alive.current) setError(error);
     } finally {
       if (alive.current) setLoading(false);
     }
@@ -100,7 +113,21 @@ export function useDocuments(enabled = true, options: DocumentsOptions = {}): Us
 
   const documents = useMemo(() => groupDocuments(jobs), [jobs]);
 
+  useEffect(() => {
+    logLibrary("state", {
+      enabled,
+      loading,
+      error: error ? { status: error.status, detail: error.detail } : null,
+      jobs: jobs.length,
+      documents: documents.length,
+      activeJobs: jobs.filter((job) => isJobActive(job.status)).length,
+      polling,
+      continueEnabled,
+    });
+  }, [continueEnabled, documents.length, enabled, error, jobs, loading, polling]);
+
   const submit = useCallback(async (documentId: string, range: PageRange, pw?: string) => {
+    logLibrary("submit", { documentId, range, encrypted: Boolean(pw) });
     const job = await localApi.createJob<DocumentJob>(AUDIOREADER_PROCESSOR, {
       document_id: documentId,
       pages: range,
@@ -120,17 +147,49 @@ export function useDocuments(enabled = true, options: DocumentsOptions = {}): Us
     if (!enabled || !continueEnabled) return;
     if (focus && password) rememberPassword(focus.documentId, password);
     for (const group of documents) {
-      if (busy.current.has(group.id) || blocked.current.has(group.id) || isPaused(group.id)) continue;
-      if (group.pageCount === null || group.failed.length || group.status === "ready") continue;
-      if (group.status === "cancelled") continue;
+      const skipReason = busy.current.has(group.id)
+        ? "busy"
+        : blocked.current.has(group.id)
+          ? "blocked"
+          : isPaused(group.id)
+            ? "paused"
+            : group.pageCount === null
+              ? "page-count-unknown"
+              : group.failed.length
+                ? "failed-job"
+                : group.status === "ready"
+                  ? "ready"
+                  : group.status === "cancelled"
+                    ? "cancelled"
+                    : null;
+      logLibrary("continue:check", {
+        documentId: group.id,
+        status: group.status,
+        pageCount: group.pageCount,
+        convertedPages: group.convertedPages,
+        activeJobs: group.active.length,
+        failedJobs: group.failed.length,
+        skipReason,
+      });
+      if (skipReason) continue;
+      if (group.pageCount === null) continue;
       const pw = passwordFor(group.id);
-      if (group.encrypted && !pw) continue;
+      if (group.encrypted && !pw) {
+        logLibrary("continue:skip", { documentId: group.id, reason: "password-required" });
+        continue;
+      }
       const focusPage = focus?.documentId === group.id ? focus.page : 0;
       const range = nextChunk({ pageCount: group.pageCount, taken: takenRanges(group), focusPage });
-      if (!range) continue;
+      if (!range) {
+        logLibrary("continue:skip", { documentId: group.id, reason: "no-next-range" });
+        continue;
+      }
       const urgent = focus?.documentId === group.id && chunkIndexOf(focusPage) === chunkIndexOf(range[0]);
       const queued = group.active.filter((job) => job.status === "pending").map((job) => job.job_id);
-      if (group.active.length >= MAX_ACTIVE_PER_DOCUMENT && !(urgent && queued.length)) continue;
+      if (group.active.length >= MAX_ACTIVE_PER_DOCUMENT && !(urgent && queued.length)) {
+        logLibrary("continue:skip", { documentId: group.id, reason: "active-limit", activeJobs: group.active.length });
+        continue;
+      }
       busy.current.add(group.id);
       void (async () => {
         try {
@@ -140,9 +199,10 @@ export function useDocuments(enabled = true, options: DocumentsOptions = {}): Us
             await dropJobs(queued); // ... and removes
           }
           await submit(group.id, range, pw);
-          // A user action authorizes one continuation only. Never chain more work.
-          setContinueEnabled(false);
+          if (!continueToEnd.current) setContinueEnabled(false);
         } catch (e) {
+          setContinueEnabled(false);
+          continueToEnd.current = false;
           blocked.current.add(group.id);
           if (e instanceof LocalServerError && e.status === 400) forgetPassword(group.id);
           if (alive.current) setError(toError(e));
@@ -155,6 +215,7 @@ export function useDocuments(enabled = true, options: DocumentsOptions = {}): Us
   }, [documents, enabled, continueEnabled, focus, password, submit, dropJobs, refresh]);
 
   const upload = useCallback(async (file: File, pw?: string) => {
+    logLibrary("upload", { name: file.name, size: file.size, encrypted: Boolean(pw) });
     const job = await localApi.submitJob<DocumentJob>(file, AUDIOREADER_PROCESSOR, pw, undefined, {
       pages: pagesParam([0, CHUNK_PAGES]),
     }); // errors propagate; caller keeps the file
@@ -174,6 +235,7 @@ export function useDocuments(enabled = true, options: DocumentsOptions = {}): Us
 
   const stop = useCallback(
     async (documentId: string) => {
+      logLibrary("stop", { documentId });
       setPaused(documentId, true);
       const mine = await jobsOf(documentId);
       const active = mine.filter((job) => isJobActive(job.status)).map((job) => job.job_id);
@@ -186,17 +248,22 @@ export function useDocuments(enabled = true, options: DocumentsOptions = {}): Us
 
   const resume = useCallback(
     (documentId: string) => {
+      if (password) rememberPassword(documentId, password);
+      logLibrary("resume", { documentId, continueToEnd: !isPaused(documentId), hasPassword: Boolean(password) });
       setContinueEnabled(true);
+      continueToEnd.current = !isPaused(documentId);
       setPaused(documentId, false);
       blocked.current.delete(documentId);
       void refresh();
     },
-    [refresh],
+    [password, refresh],
   );
 
   const retry = useCallback(
     async (group: DocumentGroup) => {
-      setContinueEnabled(true);
+      logLibrary("retry", { documentId: group.id, range: group.failed[0]?.meta.pages ?? null });
+      setContinueEnabled(false);
+      continueToEnd.current = false;
       setPaused(group.id, false);
       blocked.current.delete(group.id);
       const range = group.failed[0]?.meta.pages;
@@ -209,6 +276,7 @@ export function useDocuments(enabled = true, options: DocumentsOptions = {}): Us
   /** Cancels what runs, then deletes every record: the last one takes the files with it. */
   const remove = useCallback(
     async (documentId: string) => {
+      logLibrary("remove", { documentId });
       for (let pass = 0; pass < 3; pass++) {
         const mine = await jobsOf(documentId);
         if (!mine.length) break;

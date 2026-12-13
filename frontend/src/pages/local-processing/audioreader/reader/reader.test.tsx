@@ -123,6 +123,17 @@ describe("PlayerControls", () => {
     expect(screen.getByLabelText("Current page").textContent).toBe("1 / 1");
   });
 
+  it("focuses the page containing the currently playing element", () => {
+    const { store, runner } = setup();
+    act(() => store.setPlayback({ status: "streaming", activeElementId: "el_014" }));
+    render(<PlayerControls store={store} runner={runner} voices={voices} ttsAvailable />);
+
+    const focus = screen.getByRole("button", { name: "Focus current" });
+    expect((focus as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(focus);
+    expect(store.getSnapshot().viewport.currentPage).toBe(1);
+  });
+
   it("window shortcuts work, but not inside inputs/selects", () => {
     const { store, runner } = setup();
     render(<PlayerControls store={store} runner={runner} voices={voices} ttsAvailable />);

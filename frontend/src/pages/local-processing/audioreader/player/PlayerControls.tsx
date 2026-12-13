@@ -20,9 +20,9 @@ interface Props {
 }
 
 const btn =
-  "inline-flex size-12 shrink-0 items-center justify-center rounded-md border-2 border-neutral-500 text-sm font-bold hover:border-blue-500 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex size-10 shrink-0 items-center justify-center rounded-md border-2 border-neutral-500 text-sm font-bold hover:border-blue-500 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:pointer-events-none disabled:opacity-50";
 const field =
-  "h-12 rounded-md border-2 border-neutral-500 bg-neutral-100 px-2 text-sm hover:border-blue-500 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:opacity-50";
+  "h-10 rounded-md border-2 border-neutral-500 bg-neutral-100 px-2 text-sm hover:border-blue-500 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:opacity-50";
 
 export function PlayerControls({ store, runner, voices, ttsAvailable }: Props) {
   const status = useStoreSelector(store, (s) => s.playback.status);
@@ -55,6 +55,16 @@ export function PlayerControls({ store, runner, voices, ttsAvailable }: Props) {
   const setZoom = (z: number) =>
     store.setViewport({ zoom: Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(z * 100) / 100)), fit: "custom" });
   const step = (dir: 1 | -1) => setZoom(zoom + dir * 0.25);
+  const focusCurrent = () => {
+    if (!playing || !activeId) return;
+    const target = document.querySelector<SVGElement>(`[data-target="${CSS.escape(activeId)}"]`);
+    if (target) {
+      target.scrollIntoView({ block: "center", behavior: "auto" });
+      return;
+    }
+    const page = store.lookup(activeId)?.page;
+    if (page !== undefined) store.setViewport({ currentPage: page + 1 });
+  };
 
   const actions = useMemo(
     () => ({
@@ -75,7 +85,7 @@ export function PlayerControls({ store, runner, voices, ttsAvailable }: Props) {
     <div
       role="toolbar"
       aria-label="Player controls"
-      className="flex h-20 shrink-0 items-center gap-2 overflow-x-auto border-t-2 border-neutral-200 bg-neutral-50 px-4"
+      className="flex h-16 shrink-0 items-center gap-2 overflow-x-auto border-t-2 border-neutral-200 bg-neutral-50 px-4"
     >
       <button
         type="button"
@@ -145,6 +155,16 @@ export function PlayerControls({ store, runner, voices, ttsAvailable }: Props) {
       </span>
 
       <div className="ml-auto flex shrink-0 items-center gap-2">
+        <button
+          type="button"
+          className="inline-flex h-10 shrink-0 items-center gap-1 rounded-md border-2 border-neutral-500 px-3 text-sm font-bold hover:border-blue-500 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:pointer-events-none disabled:opacity-50"
+          aria-label="Focus current"
+          title="Focus current page"
+          disabled={!playing || !activeId}
+          onClick={focusCurrent}
+        >
+          Focus current
+        </button>
         <button
           type="button"
           className={btn}

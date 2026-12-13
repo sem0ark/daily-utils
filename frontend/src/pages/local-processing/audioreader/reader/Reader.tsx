@@ -105,6 +105,11 @@ function ConversionStatus({
       {group.status === "converting" && (
         <>
           <Button onClick={onStop}>Stop converting</Button>
+          {group.convertedPages > 0 && (
+            <Button onClick={onResume} disabled={group.active.length >= 2}>
+              {group.active.length >= 2 ? "Queued" : "Convert the rest"}
+            </Button>
+          )}
         </>
       )}
       {group.status !== "converting" && group.failed.length > 0 && <Button onClick={onRetry}>Retry conversion</Button>}

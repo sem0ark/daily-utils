@@ -139,11 +139,75 @@ describe("useDocuments", () => {
   });
 
   it("does not continue an incomplete document after a reload", async () => {
-    list.mockResolvedValue([job("completed", "a", [0, 20], { page_count: 40 })]);
-    const create = vi.spyOn(localApi, "createJob").mockResolvedValue(job("pending", "b", [20, 40]));
+    const first = job("completed", "a", [0, 20], { page_count: 60 });
+    const second = job("pending", "b", [20, 40], { page_count: 60 });
+    const third = job("pending", "c", [40, 60], { page_count: 60 });
+    list.mockResolvedValue([first]);
+    const create = vi.spyOn(localApi, "createJob").mockImplementation(async (_processor, params) => {
+      const pages = (params as { pages: [number, number] }).pages;
+      if (pages[0] === 20) {
+        list.mockResolvedValue([first, { ...second, status: "completed" }]);
+        return second;
+      }
+      list.mockResolvedValue([first, { ...second, status: "completed" }, { ...third, status: "completed" }]);
+      return third;
+    });
     const { result } = renderHook(() => useDocuments());
     await waitFor(() => expect(result.current.documents).toHaveLength(1));
     expect(create).not.toHaveBeenCalled();
+
+    act(() => result.current.resume("d"));
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(2));
+  });
+
+  it("does not continue after reload even when the reader focus is later in the book", async () => {
+    list.mockResolvedValue([job("completed", "a", [0, 20], { page_count: 60 })]);
+    const create = vi.spyOn(localApi, "createJob").mockResolvedValue(job("pending", "b", [20, 40]));
+    renderHook(() => useDocuments(true, { focus: { documentId: "d", page: 45 } }));
+    await act(async () => {});
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("resumes only one chunk after an explicit stop", async () => {
+    const first = job("completed", "a", [0, 20], { page_count: 60 });
+    const second = job("pending", "b", [20, 40], { page_count: 60 });
+    const third = job("pending", "c", [40, 60], { page_count: 60 });
+    list.mockResolvedValue([first]);
+    localStorage.setItem("audioreader.paused", '["d"]');
+    const create = vi.spyOn(localApi, "createJob").mockImplementation(async (_processor, params) => {
+      const pages = (params as { pages: [number, number] }).pages;
+      if (pages[0] === 20) {
+        list.mockResolvedValue([first, { ...second, status: "completed" }]);
+        return second;
+      }
+      list.mockResolvedValue([first, { ...second, status: "completed" }, { ...third, status: "completed" }]);
+      return third;
+    });
+    const { result } = renderHook(() => useDocuments(true, { focus: { documentId: "d", page: 0 } }));
+    await waitFor(() => expect(result.current.documents).toHaveLength(1));
+
+    act(() => result.current.resume("d"));
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    expect(create.mock.calls[0][1]).toMatchObject({ pages: [20, 40] });
+  });
+
+  it("stops manual continuation when the next range fails", async () => {
+    list.mockResolvedValue([job("completed", "a", [0, 20], { page_count: 60 })]);
+    const create = vi.spyOn(localApi, "createJob").mockRejectedValue(new LocalServerError(503, "busy"));
+    const { result } = renderHook(() => useDocuments());
+    await waitFor(() => expect(result.current.documents).toHaveLength(1));
+
+    act(() => result.current.resume("d"));
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    await act(async () => {});
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it("queues the next range when manual continuation is requested during an active conversion", async () => {
+    list.mockResolvedValue([job("processing", "a", [0, 20], { page_count: 60 })]);
+    const create = vi.spyOn(localApi, "createJob").mockResolvedValue(job("pending", "b", [20, 40]));
+    const { result } = renderHook(() => useDocuments());
+    await waitFor(() => expect(result.current.documents).toHaveLength(1));
 
     act(() => result.current.resume("d"));
     await waitFor(() => expect(create).toHaveBeenCalledWith("audioreader", { document_id: "d", pages: [20, 40] }));
