@@ -15,6 +15,7 @@ import { PdfStage, type PdfDocLike } from "../stage/PdfStage";
 import { PlayerControls } from "../player/PlayerControls";
 import { useStoreSelector } from "../useStoreSelector";
 import { createRuntime, loadPdf, type Runtime } from "./runtime";
+import { documentText } from "./copyDocumentText";
 
 export interface ReaderProps {
   documentId?: string;
@@ -224,6 +225,17 @@ export function Reader(props: ReaderProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [mock, parts, completedKey],
   );
+  const originalText = useMemo(() => (manifest ? documentText(manifest) : ""), [manifest]);
+  const openOriginalText = () => {
+    const tab = window.open("about:blank", "_blank");
+    if (!tab) {
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([originalText], { type: "text/plain;charset=utf-8" }));
+    tab.opener = null;
+    tab.location.href = url;
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  };
 
   // Hand the merged pages to the store: the first time it loads, later ones keep playback and position.
   useEffect(() => {
@@ -266,6 +278,15 @@ export function Reader(props: ReaderProps) {
       {/* Reserved notice row: keeps layout stable whether or not audio is available. */}
       <div className="flex min-h-10 shrink-0 items-center gap-2 border-b-2 border-neutral-200 px-4 text-sm">
         <h1 className="truncate font-bold">{manifest.title}</h1>
+        <button
+          type="button"
+          className="ml-auto shrink-0 rounded-md border-2 border-neutral-200 bg-neutral-100 px-2 py-1 font-bold text-blue-500 hover:border-neutral-500 disabled:cursor-not-allowed disabled:text-neutral-500"
+          onClick={openOriginalText}
+          disabled={!originalText}
+          aria-label="Open original document text"
+        >
+          Open raw text
+        </button>
         {group && (
           <ConversionStatus
             group={group}
