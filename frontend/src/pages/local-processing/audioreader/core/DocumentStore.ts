@@ -30,6 +30,27 @@ export interface ElementLookup {
 
 const EMPTY_READ: ReadonlySet<string> = new Set();
 
+function logStore(action: string, details: Record<string, unknown>): void {
+  console.debug(`[AudioreaderStore] ${action}`, details);
+}
+
+function stateSummary(state: DocumentState): Record<string, unknown> {
+  return {
+    documentId: state.documentId,
+    pages: state.manifest?.pages.length ?? 0,
+    readCount: state.readElementIds.size,
+    playback: {
+      status: state.playback.status,
+      activeElementId: state.playback.activeElementId,
+      activeWordIndex: state.playback.activeWordIndex,
+      speed: state.playback.speed,
+      voice: state.playback.voice,
+      hasError: state.playback.error !== null,
+    },
+    viewport: state.viewport,
+  };
+}
+
 function initialState(): DocumentState {
   return {
     documentId: null,
@@ -75,6 +96,7 @@ export class DocumentStore {
   private state: DocumentState = initialState();
   private listeners = new Set<() => void>();
   private index = new Map<string, ElementLookup>();
+  private pendingActiveElementId: string | null = null;
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -98,14 +120,36 @@ export class DocumentStore {
 
   /** A later conversion job added pages: swap the manifest, keep playback, read marks and viewport. */
   setManifest(manifest: Manifest): void {
+    logStore("setManifest", { documentId: manifest.document_id, pages: manifest.pages.length });
     if (this.state.documentId !== manifest.document_id && this.state.documentId !== null) {
       throw new Error("setManifest: another document is loaded");
     }
     this.index = this.buildIndex(manifest);
-    this.commit({ ...this.state, documentId: manifest.document_id, manifest });
+    const activeElementId =
+      this.state.playback.activeElementId ??
+      (this.pendingActiveElementId && this.index.has(this.pendingActiveElementId) ? this.pendingActiveElementId : null);
+    if (activeElementId && this.index.has(activeElementId)) this.pendingActiveElementId = null;
+    const playback =
+      activeElementId === this.state.playback.activeElementId
+        ? this.state.playback
+        : { ...this.state.playback, activeElementId };
+    this.commit(
+      {
+        ...this.state,
+        documentId: manifest.document_id,
+        manifest,
+        playback,
+      },
+      "setManifest",
+    );
   }
 
   load(documentId: string, manifest: Manifest): void {
+    logStore("load", {
+      documentId,
+      pages: manifest.pages.length,
+      replacingDocument: this.state.documentId !== documentId,
+    });
     this.index = this.buildIndex(manifest);
     const fresh = initialState();
     const saved =
@@ -121,37 +165,47 @@ export class DocumentStore {
     const validIds = new Set(this.index.keys());
     const readElementIds = new Set(saved.readElementIds.filter((id) => validIds.has(id)));
     const activeElementId = saved.activeElementId && validIds.has(saved.activeElementId) ? saved.activeElementId : null;
-    this.commit({
-      ...fresh,
-      documentId,
-      manifest,
-      readElementIds,
-      playback: { ...fresh.playback, activeElementId, speed: saved.speed, voice: saved.voice },
-      viewport: saved.viewport,
-    });
+    this.pendingActiveElementId = saved.activeElementId && !activeElementId ? saved.activeElementId : null;
+    this.commit(
+      {
+        ...fresh,
+        documentId,
+        manifest,
+        readElementIds,
+        playback: { ...fresh.playback, activeElementId, speed: saved.speed, voice: saved.voice },
+        viewport: saved.viewport,
+      },
+      "load",
+    );
     this.persist();
   }
 
   setViewport(patch: Partial<ViewportState>): void {
+    logStore("setViewport", { patch });
     const viewport = shallowPatch(this.state.viewport, patch);
     if (viewport !== this.state.viewport) {
-      this.commit({ ...this.state, viewport });
+      this.commit({ ...this.state, viewport }, "setViewport");
       this.persist();
     }
   }
 
   setPlayback(patch: Partial<PlaybackState>): void {
+    logStore("setPlayback", {
+      ...patch,
+      error: patch.error ? { message: patch.error.message, retryable: patch.error.retryable } : patch.error,
+    });
     // `null` is a meaningful value for several fields, so only `undefined` is skipped.
     const playback = shallowPatch(this.state.playback, patch);
     if (playback !== this.state.playback) {
-      this.commit({ ...this.state, playback });
+      this.commit({ ...this.state, playback }, "setPlayback");
       this.persist();
     }
   }
 
   setRead(ids: ReadonlySet<string>): void {
+    logStore("setRead", { count: ids.size });
     if (sameSet(this.state.readElementIds, ids)) return;
-    this.commit({ ...this.state, readElementIds: ids });
+    this.commit({ ...this.state, readElementIds: ids }, "setRead");
     this.persist();
   }
 
@@ -164,7 +218,8 @@ export class DocumentStore {
     return [...this.index.keys()];
   }
 
-  private commit(next: DocumentState): void {
+  private commit(next: DocumentState, action: string): void {
+    logStore("state", { action, ...stateSummary(next) });
     this.state = next;
     for (const l of [...this.listeners]) l();
   }

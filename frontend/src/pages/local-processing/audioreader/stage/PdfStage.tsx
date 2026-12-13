@@ -3,6 +3,8 @@ import type { Manifest } from "../contracts";
 import { useStoreSelector } from "../useStoreSelector";
 import { HighlightOverlay } from "../highlight/HighlightOverlay";
 import type { ReaderRunner, ReaderStore } from "../reader/types";
+import { scheduleFrame } from "../core/frame";
+import { useAutoScroll } from "./useAutoScroll";
 
 /** The subset of pdfjs-dist used here (lets tests and the mock harness supply fakes). */
 export interface PdfPageLike {
@@ -19,10 +21,6 @@ export interface PdfDocLike {
 const CSS_PX_PER_PT = 96 / 72;
 const GAP = 16;
 const PAD = 16;
-const AUTOSCROLL_PAUSE_MS = 3000;
-
-const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 interface Props {
   manifest: Manifest;
   pdf: PdfDocLike | null;
@@ -34,23 +32,10 @@ interface Props {
 
 export function PdfStage({ manifest, pdf, store, runner, converting = false }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
-  const positionedForDocument = useRef<string | null>(null);
+  const scrollFrame = useRef<number | null>(null);
   const [size, setSize] = useState({ w: 800, h: 600 });
   const zoom = useStoreSelector(store, (s) => s.viewport.zoom);
   const fit = useStoreSelector(store, (s) => s.viewport.fit);
-  const currentPage = useStoreSelector(store, (s) => s.viewport.currentPage);
-
-  useEffect(() => {
-    const documentId = manifest.document_id;
-    if (positionedForDocument.current === documentId) return;
-    const el = scroller.current;
-    const page = el?.querySelector<HTMLElement>(`[data-page="${Math.max(1, currentPage) - 1}"]`);
-    if (!el || !page) return;
-    positionedForDocument.current = documentId;
-    const top = Math.max(0, page.offsetTop - PAD);
-    if (typeof el.scrollTo === "function") el.scrollTo({ top, behavior: "auto" });
-    else el.scrollTop = top;
-  }, [manifest.document_id, currentPage, manifest.pages.length]);
 
   useEffect(() => {
     const el = scroller.current;
@@ -78,14 +63,19 @@ export function PdfStage({ manifest, pdf, store, runner, converting = false }: P
 
   // Current page tracking.
   const onScroll = useCallback(() => {
-    const el = scroller.current;
-    if (!el) return;
-    const mid = el.getBoundingClientRect().top + el.clientHeight / 2;
-    let best = 1;
-    el.querySelectorAll<HTMLElement>("[data-page]").forEach((node) => {
-      if (node.getBoundingClientRect().top <= mid) best = Number(node.dataset.page) + 1;
-    });
-    if (store.getSnapshot().viewport.currentPage !== best) store.setViewport({ currentPage: best });
+    if (scrollFrame.current !== null) return;
+    const update = () => {
+      scrollFrame.current = null;
+      const el = scroller.current;
+      if (!el) return;
+      const mid = el.getBoundingClientRect().top + el.clientHeight / 2;
+      let best = 1;
+      el.querySelectorAll<HTMLElement>("[data-page]").forEach((node) => {
+        if (node.getBoundingClientRect().top <= mid) best = Number(node.dataset.page) + 1;
+      });
+      if (store.getSnapshot().viewport.currentPage !== best) store.setViewport({ currentPage: best });
+    };
+    scrollFrame.current = scheduleFrame(update);
   }, [store]);
 
   useAutoScroll(store, scroller);
@@ -124,46 +114,6 @@ export function PdfStage({ manifest, pdf, store, runner, converting = false }: P
       </div>
     </div>
   );
-}
-
-/** Keeps the active box in view; pauses for 3 s after a manual scroll gesture. */
-function useAutoScroll(store: ReaderStore, scroller: React.RefObject<HTMLDivElement | null>) {
-  useEffect(() => {
-    const el = scroller.current;
-    if (!el) return;
-    let lastManual = -Infinity;
-    const manual = () => {
-      lastManual = Date.now();
-    };
-    const keys = (e: KeyboardEvent) => {
-      if (["PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"].includes(e.key)) manual();
-    };
-    el.addEventListener("wheel", manual, { passive: true });
-    el.addEventListener("touchmove", manual, { passive: true });
-    el.addEventListener("pointerdown", manual);
-    el.addEventListener("keydown", keys);
-
-    let lastId: string | null = null;
-    const unsub = store.subscribe(() => {
-      const id = store.getSnapshot().playback.activeElementId;
-      if (!id || id === lastId) return;
-      lastId = id;
-      if (Date.now() - lastManual < AUTOSCROLL_PAUSE_MS) return;
-      const target = el.querySelector<SVGElement>(`[data-target="${CSS.escape(id)}"]`);
-      if (!target) return;
-      const r = target.getBoundingClientRect();
-      const v = el.getBoundingClientRect();
-      if (r.top >= v.top && r.bottom <= v.bottom) return;
-      target.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
-    });
-    return () => {
-      unsub();
-      el.removeEventListener("wheel", manual);
-      el.removeEventListener("touchmove", manual);
-      el.removeEventListener("pointerdown", manual);
-      el.removeEventListener("keydown", keys);
-    };
-  }, [store, scroller]);
 }
 
 interface PageViewProps {

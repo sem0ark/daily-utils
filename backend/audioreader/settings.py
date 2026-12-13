@@ -48,7 +48,7 @@ class Settings:
     port: int = 8890
     tts_provider: str = "kokoro"
     tts_cache_ttl_seconds: float = 24 * 3600.0
-    tts_cache_max_bytes: int = 2 * 1024**3
+    tts_cache_max_bytes: int = 500 * 1024**2
     data_dir: Path = Path("data")
     allowed_origins: list[str] = field(
         default_factory=lambda: _split_origins(_DEFAULT_ALLOWED_ORIGINS)

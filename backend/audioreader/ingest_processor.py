@@ -63,7 +63,7 @@ def _inspect_pdf(source_path: Path, password: str | None) -> tuple[bool, int | N
 
 
 MIN_CHUNK_PAGES = 10  # page furniture is found by repetition: a chunk needs a few pages
-# The frontend asks for 20-page chunks (frontend/.../api/chunkPolicy.ts).
+# The frontend asks for 10-page chunks (frontend/.../api/chunkPolicy.ts).
 
 
 def parse_pages(value: Any, page_count: int | None) -> list[int] | None:

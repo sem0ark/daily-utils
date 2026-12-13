@@ -118,7 +118,7 @@ export function DocumentRow({
   const [confirming, setConfirming] = useState(confirmingDelete);
   const { title } = group;
   const canRead = group.convertedPages > 0;
-  const unfinished = group.status === "partial" && !group.failed.length;
+  const unfinished = group.status !== "ready" && !group.failed.length && group.convertedPages > 0;
 
   return (
     <li
@@ -145,9 +145,13 @@ export function DocumentRow({
           </Button>
         )}
         {unfinished && (
-          <Button onClick={() => onResume(group.id)} disabled={disabled} aria-label={`Convert the rest of ${title}`}>
+          <Button
+            onClick={() => onResume(group.id)}
+            disabled={disabled || group.active.length >= 2}
+            aria-label={`Convert the rest of ${title}`}
+          >
             <PlayIcon className="size-4" aria-hidden />
-            Convert the rest
+            {group.active.length >= 2 ? "Queued" : "Convert the rest"}
           </Button>
         )}
         {group.failed.length > 0 && (

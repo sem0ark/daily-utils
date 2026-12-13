@@ -26,7 +26,7 @@ Ingest worker (per document)
 | Env var | Default | Used by |
 | :-- | :-- | :-- |
 | `PDFAR_HOST` / `PDFAR_PORT` | `127.0.0.1` / `8890` | API |
-| `PDFAR_TTS_CACHE_TTL` / `PDFAR_TTS_CACHE_MAX_MB` | `86400` s / `2048` | API (rendered paragraph files in `data/tts-cache/`) |
+| `PDFAR_TTS_CACHE_TTL` / `PDFAR_TTS_CACHE_MAX_MB` | `86400` s / `500` | API (rendered paragraph files in `data/tts-cache/`) |
 | `PDFAR_DATA_DIR` | `data` | API, worker |
 | `PDFAR_ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | API |
 | `PDFAR_MAX_FILE_SIZE` | 400 MiB | API |
@@ -61,7 +61,7 @@ frontend/src/
 data/                        runtime storage (gitignored)
 ```
 
-Data layout per document: `data/documents/<document id>/{document.json, source.pdf, jobs/<job id>.json, pages/001.png, ocr/001.json, parts/<start>-<end>/{manifest.json, ingest_meta.json}}`. A document is converted by several ingest jobs, one page range each (see `contracts.md` §2.1); a part's `manifest.json` is written last via atomic rename, and its existence ⇔ that job's pages are ready. `pages/` and `ocr/` are per-page caches (named by 1-based page number) that make a retried or overlapping range cheap; they are deleted after each job for encrypted documents. The frontend groups a document's jobs, merges their manifests and keeps requesting the next 20-page chunk (the one under the reader first).
+Data layout per document: `data/documents/<document id>/{document.json, source.pdf, jobs/<job id>.json, pages/001.png, ocr/001.json, parts/<start>-<end>/{manifest.json, ingest_meta.json}}`. A document is converted by several ingest jobs, one page range each (see `contracts.md` §2.1); a part's `manifest.json` is written last via atomic rename, and its existence ⇔ that job's pages are ready. `pages/` and `ocr/` are per-page caches (named by 1-based page number) that make a retried or overlapping range cheap; they are deleted after each job for encrypted documents. The frontend groups a document's jobs, merges their manifests and keeps requesting the next 10-page chunk (the one under the reader first).
 
 ## 3. Data flow
 

@@ -9,6 +9,9 @@ export interface SavedDocumentState {
 }
 
 const STORAGE_KEY = "audioreader.document-state";
+const SAVE_DELAY_MS = 1000;
+const pendingSaves = new Map<string, SavedDocumentState>();
+const saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 const defaults = (): SavedDocumentState => ({
   activeElementId: null,
@@ -45,16 +48,25 @@ export function loadDocumentState(documentId: string): SavedDocumentState {
   }
 }
 
-/** localStorage is synchronous; defer the write so scrolling and playback stay responsive. */
+/** Queue the latest state and flush it after a quiet period to avoid racing localStorage writes. */
 export function saveDocumentState(documentId: string, state: SavedDocumentState): void {
   if (typeof window === "undefined") return;
-  setTimeout(() => {
-    try {
-      const all = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Record<string, SavedDocumentState>;
-      all[documentId] = state;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
-    } catch {
-      // Persistence is best effort when storage is unavailable or full.
-    }
-  }, 0);
+  pendingSaves.set(documentId, state);
+  if (saveTimers.has(documentId)) return;
+  saveTimers.set(
+    documentId,
+    setTimeout(() => {
+      saveTimers.delete(documentId);
+      const pending = pendingSaves.get(documentId);
+      pendingSaves.delete(documentId);
+      if (!pending) return;
+      try {
+        const all = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Record<string, SavedDocumentState>;
+        all[documentId] = pending;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+      } catch {
+        // Persistence is best effort when storage is unavailable or full.
+      }
+    }, SAVE_DELAY_MS),
+  );
 }

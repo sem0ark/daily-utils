@@ -22,7 +22,6 @@ export function LibraryPage() {
     ingest: details.audioreader?.ingest ?? false,
     tts: processors.includes(AUDIOREADER_TTS_PROCESSOR) && (details["audioreader-tts"]?.available ?? false),
   };
-  const { documents, loading, error, upload, stop, resume, retry, remove } = useDocuments(enabled);
 
   /** File chosen for upload; kept across failures so retry never asks again. */
   const [pending, setPending] = useState<File | null>(null);
@@ -31,6 +30,7 @@ export function LibraryPage() {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const { documents, loading, error, upload, stop, resume, retry, remove } = useDocuments(enabled, { password });
 
   const doUpload = useCallback(
     async (file: File) => {

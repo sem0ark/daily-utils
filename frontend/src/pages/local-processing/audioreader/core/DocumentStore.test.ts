@@ -47,6 +47,35 @@ describe("DocumentStore", () => {
     expect(s.getSnapshot().documentId).toBe("d1");
   });
 
+  it("logs actions and committed state summaries", () => {
+    const debug = vi.spyOn(console, "debug").mockImplementation(() => undefined);
+    const s = new DocumentStore();
+
+    s.load("d1", makeManifest());
+    s.setPlayback({ status: "streaming", activeElementId: "el_001" });
+    s.setViewport({ currentPage: 2 });
+    s.setRead(new Set(["el_001"]));
+
+    expect(debug.mock.calls.map(([message]) => message)).toEqual([
+      "[AudioreaderStore] load",
+      "[AudioreaderStore] state",
+      "[AudioreaderStore] setPlayback",
+      "[AudioreaderStore] state",
+      "[AudioreaderStore] setViewport",
+      "[AudioreaderStore] state",
+      "[AudioreaderStore] setRead",
+      "[AudioreaderStore] state",
+    ]);
+    expect(debug.mock.calls[1]?.[1]).toMatchObject({
+      action: "load",
+      documentId: "d1",
+      pages: 2,
+      readCount: 0,
+      playback: { status: "idle", hasError: false },
+    });
+    debug.mockRestore();
+  });
+
   it("keeps snapshot identity when nothing changes and slice identity otherwise", () => {
     const s = new DocumentStore();
     s.load("d1", makeManifest());
